@@ -1,0 +1,131 @@
+import { useMemo, useState, useCallback } from 'react'
+import toast from 'react-hot-toast'
+
+import { adminApi } from '../../services/api/admin.api'
+
+export function useAdminCategories() {
+  const [categories, setCategories] = useState([])
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState(null)
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true)
+
+    try {
+      const { data } = await adminApi.categories.list({ limit: 100 })
+
+      setCategories([...data.data.categories])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const filteredCategories = useMemo(() => {
+    const result = categories.filter((category) => {
+      const q = search.toLowerCase()
+
+      const matches =
+        category.name.toLowerCase().includes(q) || category.slug.toLowerCase().includes(q)
+
+      return matches
+    })
+
+    return result
+  }, [categories, search])
+
+  function openCreate() {
+    setSelectedCategory(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(category) {
+    setSelectedCategory(category)
+    setModalOpen(true)
+  }
+
+  function closeModal() {
+    setModalOpen(false)
+    setSelectedCategory(null)
+  }
+
+  async function saveCategory(data) {
+    setLoading(true)
+
+    try {
+      const duplicate = categories.find(
+        (c) => c.name.toLowerCase() === data.name.toLowerCase() && c._id !== selectedCategory?._id,
+      )
+
+      if (duplicate) {
+        toast.error('Category with this name already exists')
+        return
+      }
+
+      if (selectedCategory) {
+        await adminApi.categories.update(selectedCategory._id, data)
+      } else {
+        await adminApi.categories.create(data)
+      }
+
+      await loadCategories()
+
+      closeModal()
+      toast.success(selectedCategory ? 'Updated' : 'Created')
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function openDelete(category) {
+    setSelectedCategory(category)
+    setDeleteOpen(true)
+  }
+
+  function closeDelete() {
+    setDeleteOpen(false)
+    setSelectedCategory(null)
+  }
+
+  async function confirmDelete() {
+    if (!selectedCategory) return
+
+    setLoading(true)
+
+    try {
+      await adminApi.categories.delete(selectedCategory._id)
+
+      await loadCategories()
+
+      toast.success('Category deleted')
+
+      closeDelete()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return {
+    categories: filteredCategories,
+    search,
+    setSearch,
+    loading,
+    modalOpen,
+    deleteOpen,
+    selectedCategory,
+    loadCategories,
+    openCreate,
+    openEdit,
+    openDelete,
+    closeModal,
+    closeDelete,
+    confirmDelete,
+    saveCategory,
+  }
+}

@@ -1,0 +1,291 @@
+/* ==========================================================
+   ORDER CARD
+   ========================================================== */
+
+.order-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(12, 131, 31, 0.25);
+}
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+.order-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.order-card__id {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.order-card__date {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+/* ==========================================================
+   STATUS BADGES
+   ========================================================== */
+
+.status-badge {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge--pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge--confirmed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge--preparing {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.status-badge--ready_for_delivery {
+  background: #cffafe;
+  color: #155e75;
+}
+
+.status-badge--delivered {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge--cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ==========================================================
+   BODY
+   ========================================================== */
+
+.order-card__body {
+  margin-bottom: 1.5rem;
+}
+
+.order-card__info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.order-card__info > div {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.order-card__info span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  margin-bottom: 0.55rem;
+}
+
+.order-card__info strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.order-card__info svg {
+  color: var(--color-primary);
+}
+
+/* ==========================================================
+   FOOTER
+   ========================================================== */
+
+.order-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.order-card__footer .button {
+  min-width: 160px;
+  justify-content: center;
+}
+
+.order-card__footer a {
+  text-decoration: none;
+}
+
+/* ==========================================================
+   MICRO INTERACTIONS
+   ========================================================== */
+
+.order-card__info > div {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.order-card__info > div:hover {
+  transform: translateY(-2px);
+  border-color: rgba(12, 131, 31, 0.25);
+  box-shadow: var(--shadow-sm);
+}
+
+.status-badge {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.order-card:hover .status-badge {
+  transform: scale(1.03);
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+.order-card:focus-within {
+  outline: 3px solid rgba(12, 131, 31, 0.25);
+  outline-offset: 4px;
+}
+
+.order-card__footer .button:focus-visible {
+  outline: 3px solid rgba(12, 131, 31, 0.25);
+  outline-offset: 4px;
+}
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+
+@media (max-width: 992px) {
+  .order-card__info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .order-card__footer {
+    justify-content: stretch;
+  }
+
+  .order-card__footer .button,
+  .order-card__footer a {
+    flex: 1;
+  }
+}
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+
+@media (max-width: 640px) {
+  .order-card {
+    padding: 1.2rem;
+    border-radius: 16px;
+  }
+
+  .order-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .status-badge {
+    align-self: flex-start;
+  }
+
+  .order-card__info {
+    grid-template-columns: 1fr;
+  }
+
+  .order-card__footer {
+    flex-direction: column;
+  }
+
+  .order-card__footer .button,
+  .order-card__footer a {
+    width: 100%;
+  }
+}
+
+/* ==========================================================
+   PRINT
+   ========================================================== */
+
+@media print {
+  .order-card {
+    box-shadow: none;
+    border: 1px solid #d1d5db;
+    page-break-inside: avoid;
+  }
+
+  .order-card__footer {
+    display: none;
+  }
+}
+
+/* ==========================================================
+   DARK MODE READY
+   ========================================================== */
+
+@media (prefers-color-scheme: dark) {
+  .status-badge--pending {
+    background: rgba(251, 191, 36, 0.18);
+  }
+
+  .status-badge--confirmed {
+    background: rgba(59, 130, 246, 0.18);
+  }
+
+  .status-badge--preparing {
+    background: rgba(139, 92, 246, 0.18);
+  }
+
+  .status-badge--ready_for_delivery {
+    background: rgba(6, 182, 212, 0.18);
+  }
+
+  .status-badge--delivered {
+    background: rgba(34, 197, 94, 0.18);
+  }
+
+  .status-badge--cancelled {
+    background: rgba(239, 68, 68, 0.18);
+  }
+}

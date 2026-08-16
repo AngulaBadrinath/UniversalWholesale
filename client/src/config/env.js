@@ -1,0 +1,28 @@
+import { z } from 'zod'
+
+const environmentSchema = z.object({
+  VITE_API_BASE_URL: z.string().default(''),
+  VITE_APP_NAME: z.string().default('Universal Wholesale'),
+
+  VITE_FIREBASE_API_KEY: z.string().min(1),
+  VITE_FIREBASE_AUTH_DOMAIN: z.string().min(1),
+  VITE_FIREBASE_PROJECT_ID: z.string().min(1),
+  VITE_FIREBASE_STORAGE_BUCKET: z.string().min(1),
+  VITE_FIREBASE_MESSAGING_SENDER_ID: z.string().min(1),
+  VITE_FIREBASE_APP_ID: z.string().min(1),
+})
+
+const parsed = environmentSchema.parse(import.meta.env)
+
+export const env = Object.freeze({
+  apiBaseUrl: parsed.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  appName: parsed.VITE_APP_NAME,
+  firebase: {
+    apiKey: parsed.VITE_FIREBASE_API_KEY,
+    authDomain: parsed.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: parsed.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: parsed.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: parsed.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: parsed.VITE_FIREBASE_APP_ID,
+  },
+})

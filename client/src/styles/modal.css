@@ -1,0 +1,245 @@
+/* ==========================================================================
+   Modal
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 1050);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 1.5rem;
+
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  overflow-y: auto;
+}
+
+.modal {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(560px, calc(100vw - 3rem));
+  max-width: 100%;
+  max-height: calc(100vh - 3rem);
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 24px 64px rgba(15, 23, 42, 0.18),
+    0 10px 28px rgba(15, 23, 42, 0.12);
+
+  overflow: hidden;
+
+  outline: none;
+}
+
+/* ==========================================================================
+   Sizes
+   ========================================================================== */
+
+.modal--sm {
+  width: min(420px, calc(100vw - 3rem));
+}
+
+.modal--md {
+  width: min(560px, calc(100vw - 3rem));
+}
+
+.modal--lg {
+  width: min(760px, calc(100vw - 3rem));
+}
+
+.modal--xl {
+  width: min(1000px, calc(100vw - 3rem));
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  padding: 1.25rem 1.5rem;
+
+  border-bottom: 1px solid #e5e7eb;
+
+  flex-shrink: 0;
+}
+
+.modal__header h2 {
+  margin: 0;
+
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  color: #111827;
+}
+
+/* ==========================================================================
+   Body
+   ========================================================================== */
+
+.modal__body {
+  flex: 1;
+
+  overflow-y: auto;
+
+  padding: 1.5rem;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  gap: 0.75rem;
+
+  padding: 1rem 1.5rem;
+
+  border-top: 1px solid #e5e7eb;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Close Button
+   ========================================================================== */
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  color: #6b7280;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.icon-button:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.icon-button:active {
+  transform: scale(0.96);
+}
+
+.icon-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Scrollbar
+   ========================================================================== */
+
+.modal__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal__body::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+.modal__body::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* ==========================================================================
+   Dark Theme
+   ========================================================================== */
+
+.dark .modal {
+  background: #1f2937;
+}
+
+.dark .modal__header {
+  border-color: #374151;
+}
+
+.dark .modal__footer {
+  border-color: #374151;
+}
+
+.dark .modal__header h2 {
+  color: #f9fafb;
+}
+
+.dark .icon-button {
+  color: #d1d5db;
+}
+
+.dark .icon-button:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Mobile
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 1rem;
+    align-items: flex-end;
+  }
+
+  .modal,
+  .modal--sm,
+  .modal--md,
+  .modal--lg,
+  .modal--xl {
+    width: 100%;
+    max-height: 90vh;
+
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .modal__header,
+  .modal__body,
+  .modal__footer {
+    padding: 1rem;
+  }
+}

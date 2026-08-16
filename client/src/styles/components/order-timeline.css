@@ -1,0 +1,330 @@
+/* ==========================================================
+   ORDER TIMELINE
+========================================================== */
+
+.order-timeline {
+  background: #fff;
+  border: 1px solid #e7ece7;
+  border-radius: 18px;
+  padding: 1.75rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+}
+
+.order-timeline__title {
+  margin: 0 0 1.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ==========================================================
+   TIMELINE
+========================================================== */
+
+.order-timeline__steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.order-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.order-step:not(:last-child)::after {
+  content: '';
+
+  position: absolute;
+
+  left: 18px;
+  top: 42px;
+
+  width: 2px;
+  height: calc(100% + 10px);
+
+  background: #d9e2dc;
+}
+
+/* ==========================================================
+   ICON
+========================================================== */
+
+.order-step__icon {
+  width: 38px;
+  height: 38px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  background: #f3f4f6;
+  border: 2px solid #d1d5db;
+
+  transition: all 0.25s ease;
+}
+
+.order-step__icon svg {
+  font-size: 1rem;
+}
+
+/* ==========================================================
+   STEP CONTENT
+========================================================== */
+
+.order-step__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  padding-top: 0.15rem;
+}
+
+.order-step__content strong {
+  color: #111827;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.order-step__content small {
+  color: #6b7280;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* ==========================================================
+   COMPLETED
+========================================================== */
+
+.order-step--completed .order-step__icon {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+.order-step--completed::after {
+  background: #16a34a !important;
+}
+
+.order-step--completed strong {
+  color: #166534;
+}
+
+/* ==========================================================
+   ACTIVE
+========================================================== */
+
+.order-step--active .order-step__icon {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+
+  animation: timelinePulse 1.8s infinite;
+}
+
+.order-step--active strong {
+  color: #15803d;
+}
+
+.order-step--active small {
+  color: #15803d;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   UPCOMING
+========================================================== */
+
+.order-step--upcoming .order-step__icon {
+  background: #f9fafb;
+  border-color: #d1d5db;
+  color: #9ca3af;
+}
+
+.order-step--upcoming strong {
+  color: #6b7280;
+}
+
+.order-step--upcoming small {
+  color: #9ca3af;
+}
+
+/* ==========================================================
+   ACTIVE ANIMATION
+========================================================== */
+
+@keyframes timelinePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 10px rgba(21, 128, 61, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0);
+  }
+}
+
+/* ==========================================================
+   CANCELLED STATE
+========================================================== */
+
+.order-timeline__cancelled {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  padding: 1.5rem;
+
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 16px;
+}
+
+.order-timeline__cancelled svg {
+  flex-shrink: 0;
+
+  font-size: 2rem;
+
+  color: #dc2626;
+}
+
+.order-timeline__cancelled h3 {
+  margin: 0 0 0.35rem;
+
+  color: #b91c1c;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.order-timeline__cancelled p {
+  margin: 0;
+
+  color: #7f1d1d;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ==========================================================
+   HOVER EFFECTS
+========================================================== */
+
+.order-step {
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.order-step:hover {
+  transform: translateX(4px);
+}
+
+.order-step:hover .order-step__icon {
+  transform: scale(1.08);
+}
+
+/* ==========================================================
+   TABLET
+========================================================== */
+
+@media (max-width: 768px) {
+  .order-timeline {
+    padding: 1.5rem;
+  }
+
+  .order-step {
+    gap: 0.85rem;
+  }
+
+  .order-step__icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .order-step:not(:last-child)::after {
+    left: 16px;
+  }
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 480px) {
+  .order-timeline {
+    padding: 1.25rem;
+  }
+
+  .order-timeline__title {
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .order-step {
+    gap: 0.75rem;
+  }
+
+  .order-step__icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .order-step__icon svg {
+    font-size: 0.85rem;
+  }
+
+  .order-step:not(:last-child)::after {
+    left: 14px;
+    top: 36px;
+  }
+
+  .order-step__content strong {
+    font-size: 0.9rem;
+  }
+
+  .order-step__content small {
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+========================================================== */
+
+.order-step:focus-within .order-step__icon {
+  outline: 3px solid rgba(21, 128, 61, 0.25);
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   PRINT
+========================================================== */
+
+@media print {
+  .order-timeline {
+    box-shadow: none;
+    border: 1px solid #dcdcdc;
+    break-inside: avoid;
+  }
+
+  .order-step {
+    break-inside: avoid;
+  }
+
+  .order-step:hover {
+    transform: none;
+  }
+
+  .order-step__icon {
+    animation: none !important;
+  }
+}

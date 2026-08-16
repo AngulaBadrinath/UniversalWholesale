@@ -1,0 +1,120 @@
+import { memo } from 'react'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import '../../styles/components/product-card.css'
+
+import { Badge } from './Badge'
+import { Price } from './Price'
+import { QuantitySelector } from './QuantitySelector'
+import { getProductImage } from '../../utils/productImage'
+
+export const ProductCard = memo(function ProductCard({
+  product,
+  onAddToCart,
+  quantity = 0,
+  className = '',
+}) {
+  const { _id, name, sellingPrice, mrp, weight, brand, sku, stock, lowStockThreshold } = product
+
+  const image = getProductImage(product)
+
+  const outOfStock = stock <= 0
+  const lowStock = stock > 0 && stock <= (lowStockThreshold || 10)
+
+  const discountAmount = Math.max(0, (mrp || sellingPrice) - sellingPrice)
+
+  const discountPercent = mrp && mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0
+
+  return (
+    <article className={`product-card ${className}`.trim()}>
+      <div className="product-card__media">
+        <Link to={`/products/${_id}`} aria-label={name}>
+          <img
+            src={image}
+            alt={name}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.src = '/placeholder-product.png'
+            }}
+            onLoad={(e) => {
+              e.currentTarget.setAttribute('data-loaded', 'true')
+            }}
+          />
+        </Link>
+
+        {outOfStock && (
+          <Badge className="product-card__badge product-card__badge--out">Out of Stock</Badge>
+        )}
+
+        {!outOfStock && lowStock && (
+          <Badge className="product-card__badge product-card__badge--low">Low Stock</Badge>
+        )}
+
+        {!outOfStock && discountPercent > 0 && (
+          <Badge className="product-card__badge product-card__badge--discount">
+            {discountPercent}% OFF
+          </Badge>
+        )}
+      </div>
+
+      <div className="product-card__body">
+        <Link to={`/products/${_id}`} className="product-card__name">
+          {name}
+        </Link>
+
+        <div className="product-card__meta">
+          {brand && <span className="product-card__brand">{brand}</span>}
+
+          {brand && weight && <span className="product-card__separator">•</span>}
+
+          {weight && <span className="product-card__unit">{weight}</span>}
+        </div>
+
+        {sku && <p className="product-card__sku">SKU: {sku}</p>}
+
+        {outOfStock ? (
+          <p className="product-card__stock product-card__stock--out">Currently unavailable</p>
+        ) : (
+          <p className="product-card__stock product-card__stock--available">
+            {stock} units available
+          </p>
+        )}
+
+        <div className="product-card__pricing">
+          <Price amount={sellingPrice} />
+
+          {mrp > sellingPrice && (
+            <>
+              <span className="product-card__mrp">${mrp.toFixed(2)}</span>
+
+              <span className="product-card__save">Save ${discountAmount.toFixed(2)}</span>
+            </>
+          )}
+        </div>
+
+        <div className="product-card__footer">
+          {quantity > 0 ? (
+            <QuantitySelector value={quantity} onChange={(next) => onAddToCart?.(product, next)} />
+          ) : (
+            <button
+              className="button button--primary button--sm product-card__button"
+              type="button"
+              disabled={outOfStock}
+              onClick={() => {
+                onAddToCart?.(product, 1)
+
+                try {
+                  toast.success('Added to cart')
+                } catch (err) {
+                  console.debug(err)
+                }
+              }}
+            >
+              {outOfStock ? 'Unavailable' : 'Add to Cart'}
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+})

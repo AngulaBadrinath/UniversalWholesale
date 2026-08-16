@@ -1,0 +1,529 @@
+/* ==========================================================
+   ORDER SUCCESS PAGE
+   ========================================================== */
+
+.order-success {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ==========================================================
+   SUCCESS HERO
+   ========================================================== */
+
+.success-hero {
+  background: linear-gradient(135deg, #0c831f, #18a33b);
+  color: #fff;
+  border-radius: 24px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.success-icon {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.success-badge {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.success-hero h1 {
+  margin: 1rem 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.success-hero p {
+  max-width: 650px;
+  margin: auto;
+  line-height: 1.8;
+  opacity: 0.92;
+}
+
+/* ==========================================================
+   MAIN LAYOUT
+   ========================================================== */
+
+.order-success-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.order-success-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ==========================================================
+   COMMON CARD
+   ========================================================== */
+
+.success-card,
+.order-summary-card,
+.support-card {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.success-card h2,
+.order-summary-card h2,
+.support-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.2rem;
+}
+
+.success-card h2 svg {
+  color: var(--color-primary);
+}
+
+/* ==========================================================
+   INFO GRID
+   ========================================================== */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.info-grid div {
+  padding: 1rem;
+  background: var(--color-surface);
+  border-radius: 14px;
+}
+
+.info-grid span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+
+.info-grid strong {
+  font-size: 1rem;
+}
+
+.status-pill {
+  display: inline-block;
+  color: #166534;
+  background: #dcfce7;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* ==========================================================
+   DELIVERY ADDRESS
+   ========================================================== */
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.address-card strong {
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.address-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   PAYMENT
+   ========================================================== */
+
+.payment-card {
+  background: #f8fafc;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.payment-card h3 {
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+}
+
+.payment-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================
+   TIMELINE
+   ========================================================== */
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.timeline li {
+  position: relative;
+  padding-left: 2rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-text);
+}
+
+.timeline li:last-child {
+  margin-bottom: 0;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 0.45rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+.timeline li::after {
+  content: '';
+  position: absolute;
+  left: 0.88rem;
+  top: 1rem;
+  width: 2px;
+  height: calc(100% + 0.6rem);
+  background: #e5e7eb;
+}
+
+.timeline li:last-child::after {
+  display: none;
+}
+
+.timeline li.completed {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.timeline li.completed::before {
+  background: var(--color-primary);
+}
+
+/* ==========================================================
+   ORDER SUMMARY
+   ========================================================== */
+
+.order-summary-card {
+  position: sticky;
+  top: 110px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.95rem;
+}
+
+.summary-item:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.summary-row,
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-row {
+  margin: 0.75rem 0;
+  color: var(--color-text-muted);
+}
+
+.summary-row.positive {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.summary-total {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--color-border);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.success-actions .button {
+  justify-content: center;
+}
+
+/* ==========================================================
+   SUPPORT
+   ========================================================== */
+
+.support-card {
+  margin-top: 1rem;
+}
+
+.support-card p {
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.support-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.support-links a {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 1rem;
+  transition: all 0.25s ease;
+}
+
+.support-links a:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.support-links svg {
+  color: var(--color-primary);
+  width: 20px;
+  height: 20px;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 1100px) {
+  .order-success-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .order-summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .success-hero {
+    padding: 2rem 1.5rem;
+  }
+
+  .success-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .success-icon svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .success-hero h1 {
+    font-size: 2rem;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .success-card,
+  .order-summary-card,
+  .support-card {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  .support-links {
+    flex-direction: column;
+  }
+
+  .success-actions {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .success-hero {
+    padding: 1.5rem 1rem;
+    border-radius: 18px;
+  }
+
+  .success-badge {
+    font-size: 0.72rem;
+  }
+
+  .success-hero h1 {
+    font-size: 1.65rem;
+  }
+
+  .success-card h2,
+  .order-summary-card h2,
+  .support-card h2 {
+    font-size: 1.05rem;
+  }
+
+  .summary-total {
+    font-size: 1.05rem;
+  }
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+.support-links a:focus-visible,
+.button:focus-visible {
+  outline: 3px solid rgba(12, 131, 31, 0.35);
+  outline-offset: 4px;
+}
+
+/* ==========================================================
+   MICRO INTERACTIONS
+   ========================================================== */
+
+.success-card,
+.order-summary-card,
+.support-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.success-card:hover,
+.order-summary-card:hover,
+.support-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.summary-item {
+  transition: background 0.2s ease;
+}
+
+.summary-item:hover {
+  background: rgba(12, 131, 31, 0.04);
+}
+
+.status-pill {
+  animation: successPulse 2s infinite;
+}
+
+@keyframes successPulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.success-icon {
+  animation: successPop 0.65s ease;
+}
+
+@keyframes successPop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================
+   PRINT
+   ========================================================== */
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .success-actions,
+  .support-card {
+    display: none;
+  }
+
+  .order-success-layout {
+    display: block;
+  }
+
+  .success-card,
+  .order-summary-card {
+    box-shadow: none;
+    border: 1px solid #d1d5db;
+    margin-bottom: 1rem;
+    page-break-inside: avoid;
+  }
+
+  .success-hero {
+    background: white;
+    color: black;
+    border: 2px solid #d1d5db;
+  }
+}

@@ -1,0 +1,161 @@
+/* ==========================================
+   CHECKOUT LAYOUT
+========================================== */
+
+.checkout-layout {
+  display: grid;
+
+  grid-template-columns: 2fr 1fr;
+
+  gap: 32px;
+
+  align-items: start;
+
+  margin-top: 32px;
+}
+
+.checkout-main {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 24px;
+}
+
+.checkout-summary {
+  position: sticky;
+
+  top: 100px;
+}
+
+/* ==========================================
+   CHECKOUT CARDS
+========================================== */
+
+.checkout-card {
+  background: white;
+
+  border: 1px solid rgb(var(--line));
+
+  border-radius: 18px;
+
+  padding: 28px;
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+}
+
+.checkout-card__title {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 24px;
+
+  font-size: 1.25rem;
+
+  font-weight: 700;
+}
+
+.address-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.address-form__row {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary {
+    position: static;
+  }
+
+  .address-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-card {
+    padding: 22px;
+  }
+}
+
+.checkout-summary__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 1rem;
+
+  padding: 0.9rem 0;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-summary__product {
+  flex: 1;
+}
+
+.checkout-summary__product h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  line-height: 1.4;
+}
+
+.checkout-summary__product small {
+  display: block;
+
+  margin-top: 0.25rem;
+
+  color: var(--color-text-muted);
+
+  font-size: 0.82rem;
+}
+
+.checkout-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0.7rem 0;
+}
+
+.checkout-summary__total {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-top: 1rem;
+
+  padding-top: 1rem;
+
+  border-top: 2px solid var(--color-border);
+
+  font-size: 1.15rem;
+
+  font-weight: 700;
+}
+
+.checkout-summary h2 {
+  margin-bottom: 1.25rem;
+
+  font-size: 1.4rem;
+
+  font-weight: 700;
+}

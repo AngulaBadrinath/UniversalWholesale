@@ -1,0 +1,700 @@
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { FiArrowLeft, FiCheck, FiMapPin, FiNavigation, FiTruck } from 'react-icons/fi'
+import { useCart } from '../hooks/useCart'
+import { useCreateOrder } from '../hooks/useOrders'
+import { useAuthStore } from '../stores/useAuthStore'
+import { Button, Input, EmptyState } from '../components/ui'
+import { formatCurrency } from '@/utils/formatCurrency'
+import { Modal } from '../components/ui/Modal'
+import toast from 'react-hot-toast'
+import { motion } from 'framer-motion'
+import '../styles/pages/cart.css'
+
+const FIELD_LABELS = {
+  businessName: 'Business name',
+  ownerName: 'Contact person',
+  phone: 'Phone number',
+  email: 'Email address',
+  line1: 'Delivery address',
+  city: 'City',
+  state: 'State',
+  pincode: 'ZIP code',
+  country: 'Country',
+}
+
+const FIELD_ORDER = [
+  'businessName',
+  'ownerName',
+  'phone',
+  'email',
+  'line1',
+  'city',
+  'state',
+  'pincode',
+  'country',
+]
+
+function validateField(name, value) {
+  const v = (value || '').trim()
+  switch (name) {
+    case 'businessName':
+    case 'ownerName':
+    case 'city':
+    case 'state':
+    case 'country':
+      if (!v) return `${FIELD_LABELS[name]} is required`
+      if (v.length < 2) return `${FIELD_LABELS[name]} must be at least 2 characters`
+      return ''
+    case 'phone':
+      if (!v) return 'Phone number is required'
+      if (!/^[+]?[0-9]{10,15}$/.test(v)) return 'Enter a valid phone number (10-15 digits)'
+      return ''
+    case 'email':
+      if (!v) return 'Email address is required'
+      if (!/^\S+@\S+\.\S+$/.test(v)) return 'Enter a valid email address'
+      return ''
+    case 'line1':
+      if (!v) return 'Delivery address is required'
+      if (v.length < 3) return 'Address must be at least 3 characters'
+      return ''
+    case 'pincode':
+      if (!v) return 'ZIP code is required'
+      if (!/^[0-9]{6}$/.test(v)) return 'Enter a valid 6-digit ZIP code'
+      return ''
+    default:
+      return ''
+  }
+}
+
+export function CheckoutPage() {
+  const navigate = useNavigate()
+  const { items, clearCart, subtotal, discount, deliveryCharges, tax, grandTotal } = useCart()
+  const { mutateAsync: createOrder } = useCreateOrder()
+  const user = useAuthStore((s) => s.user)
+  const profile = useAuthStore((s) => s.profile)
+  const [placing, setPlacing] = useState(false)
+  const [showModal, setShowModal] = useState(false)
+  const [orderSummary, setOrderSummary] = useState(null)
+  const [location, setLocation] = useState({ latitude: null, longitude: null, address: '' })
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
+  const navigateRef = useRef(false)
+  const [form, setForm] = useState({
+    businessName: '',
+    ownerName: profile?.firstName || profile?.lastName ? `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim() : user?.displayName || '',
+    phone: profile?.phone || '',
+    email: profile?.email || user?.email || '',
+    line1: '',
+    line2: '',
+    city: '',
+    state: '',
+    pincode: '',
+    country: 'United States',
+    deliveryNotes: '',
+    currentLocation: '',
+    locationDetected: false,
+  })
+  const [errors, setErrors] = useState({})
+  const fieldRefs = useRef({})
+
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported.')
+
+      return
+    }
+
+    setLocating(true)
+
+    setLocationError('')
+
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.latitude}&lon=${coords.longitude}`,
+
+            {
+              headers: {
+                Accept: 'application/json',
+              },
+            },
+          )
+
+          if (!response.ok) {
+            throw new Error('Unable to fetch address. Please try again.')
+          }
+
+          const data = await response.json()
+
+          const address = data.address || {}
+
+          const displayAddress = data.display_name || ''
+
+          setLocation({
+            latitude: coords.latitude,
+
+            longitude: coords.longitude,
+
+            address: displayAddress,
+          })
+
+          setForm((prev) => ({
+            ...prev,
+
+            line1: address.road || address.house_number || prev.line1,
+
+            city: address.city || address.town || address.village || prev.city,
+
+            state: address.state || prev.state,
+
+            pincode: address.postcode || prev.pincode,
+
+            country: address.country || prev.country,
+
+            currentLocation: displayAddress,
+
+            locationDetected: true,
+          }))
+
+          toast.success('Location detected successfully.')
+        } catch {
+          toast.error('Unable to detect your address.')
+        } finally {
+          setLocating(false)
+        }
+      },
+
+      (err) => {
+        setLocating(false)
+
+        setLocationError(err.message)
+      },
+
+      {
+        enableHighAccuracy: true,
+
+        timeout: 12000,
+      },
+    )
+  }
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setForm((prev) => ({ ...prev, [name]: value }))
+    // Clear error on change
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
+    }
+  }
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target
+    const error = validateField(name, value)
+    if (error) {
+      setErrors((prev) => ({ ...prev, [name]: error }))
+    }
+  }
+
+  const validateAll = () => {
+    const newErrors = {}
+    for (const field of FIELD_ORDER) {
+      const error = validateField(field, form[field])
+      if (error) newErrors[field] = error
+    }
+    return newErrors
+  }
+
+  const focusFirstError = (errorsObj) => {
+    for (const field of FIELD_ORDER) {
+      if (errorsObj[field]) {
+        fieldRefs.current[field]?.focus()
+        break
+      }
+    }
+  }
+
+  const handlePlaceOrder = async () => {
+    const validationErrors = validateAll()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      const firstField = FIELD_ORDER.find((f) => validationErrors[f])
+      toast.error(`Please fix: ${validationErrors[firstField]}`)
+      focusFirstError(validationErrors)
+      return
+    }
+
+    setPlacing(true)
+    setShowModal(true)
+    setErrors({})
+
+    const shippingAddress = {
+      businessName: form.businessName,
+      ownerName: form.ownerName,
+      phone: form.phone,
+      email: form.email,
+      line1: form.line1,
+      line2: form.line2,
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
+      country: form.country,
+      deliveryNotes: form.deliveryNotes,
+      currentLocation: form.currentLocation,
+    }
+
+    try {
+      const { data } = await createOrder({
+        items: items.map((i) => ({
+          product: i.product._id,
+          quantity: i.quantity,
+        })),
+
+        shippingAddress,
+
+        location: location || {},
+
+        notes: form.deliveryNotes,
+      })
+      
+
+      const order = data.data.order
+
+      await new Promise((r) => setTimeout(r, 800))
+
+      setOrderSummary(order)
+
+      toast.success('Order placed successfully.')
+
+      clearCart()
+
+      await new Promise((r) => setTimeout(r, 900))
+
+      if (!navigateRef.current) {
+        navigate('/order-success', {
+          replace: true,
+          state: {
+            order: {
+              ...order,
+
+              businessName: form.businessName,
+              ownerName: form.ownerName,
+              phone: form.phone,
+
+              address: {
+                line1: form.line1,
+                line2: form.line2,
+                city: form.city,
+                state: form.state,
+                country: form.country,
+                pincode: form.pincode,
+              },
+
+              items,
+
+              subtotal,
+              discount,
+              delivery: deliveryCharges,
+              tax,
+              total: grandTotal,
+            },
+          },
+        })
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to place order. Please try again.')
+    } finally {
+      setPlacing(false)
+      setShowModal(false)
+    }
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="shell page-section">
+        <EmptyState
+          title="Nothing to checkout"
+          description="Your cart is empty. Add some products first."
+          action={
+            <Button className="button--primary" to="/products">
+              Browse products
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="shell page-section">
+      <button className="button button--ghost" type="button" onClick={() => navigate('/cart')}>
+        <FiArrowLeft aria-hidden="true" /> Back to cart
+      </button>
+
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">CHECKOUT</p>
+          <h1>Complete your order</h1>
+        </div>
+      </div>
+
+      <div className="checkout-layout">
+        <div className="checkout-main">
+          {/* ================= BUSINESS INFORMATION ================= */}
+
+          <section className="checkout-card">
+            <h2 className="checkout-card__title">🏢 Business Information</h2>
+
+            <p className="checkout-card__subtitle">
+              Tell us who will receive this wholesale order.
+            </p>
+
+            <div className="address-form">
+              <div className="address-form__row">
+                <Input
+                  label="Business Name *"
+                  name="businessName"
+                  value={form.businessName}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.businessName}
+                  placeholder="ABC Super Market"
+                  ref={(el) => (fieldRefs.current.businessName = el)}
+                />
+
+                <Input
+                  label="Contact Person *"
+                  name="ownerName"
+                  value={form.ownerName}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.ownerName}
+                  placeholder="John Smith"
+                  ref={(el) => (fieldRefs.current.ownerName = el)}
+                />
+              </div>
+
+              <div className="address-form__row">
+                <Input
+                  label="Phone Number *"
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.phone}
+                  placeholder="+1 234 567 8900"
+                  ref={(el) => (fieldRefs.current.phone = el)}
+                />
+
+                <Input
+                  label="Email Address *"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.email}
+                  placeholder="owner@example.com"
+                  ref={(el) => (fieldRefs.current.email = el)}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* ================= DELIVERY ADDRESS ================= */}
+
+          <section className="checkout-card">
+            <h2 className="checkout-card__title">📍 Delivery Address</h2>
+
+            <p className="checkout-card__subtitle">
+              We'll use this address to deliver your wholesale order.
+            </p>
+
+            <div className="location-box">
+              <Button className="button--soft" onClick={getCurrentLocation} disabled={locating}>
+                <FiNavigation />
+
+                {locating ? 'Detecting Location...' : 'Use Current Location'}
+              </Button>
+
+              <small className="field-help">
+                Allow location access to automatically fill your delivery address.
+              </small>
+
+              {form.locationDetected && (
+                <div className="location-success">
+                  <div className="location-success__icon">✅</div>
+
+                  <div>
+                    <strong>Location detected</strong>
+
+                    <p>{location.address}</p>
+                  </div>
+                </div>
+              )}
+
+              {locationError && <p className="alert alert--error">{locationError}</p>}
+            </div>
+
+            <div className="address-form">
+              <Input
+                label="Address Line 1 *"
+                name="line1"
+                value={form.line1}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={errors.line1}
+                placeholder="Street / Building"
+                ref={(el) => (fieldRefs.current.line1 = el)}
+              />
+
+              <Input
+                label="Address Line 2"
+                name="line2"
+                value={form.line2}
+                onChange={handleChange}
+                placeholder="Suite, Landmark"
+              />
+
+              <div className="address-form__row">
+                <Input
+                  label="City *"
+                  name="city"
+                  value={form.city}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.city}
+                  ref={(el) => (fieldRefs.current.city = el)}
+                />
+
+                <Input
+                  label="State *"
+                  name="state"
+                  value={form.state}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.state}
+                  ref={(el) => (fieldRefs.current.state = el)}
+                />
+              </div>
+
+              <div className="address-form__row">
+                <Input
+                  label="ZIP Code *"
+                  name="pincode"
+                  value={form.pincode}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.pincode}
+                  ref={(el) => (fieldRefs.current.pincode = el)}
+                />
+
+                <Input
+                  label="Country"
+                  name="country"
+                  value={form.country}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.country}
+                  ref={(el) => (fieldRefs.current.country = el)}
+                />
+              </div>
+
+              <Input
+                label="Delivery Notes"
+                name="deliveryNotes"
+                value={form.deliveryNotes}
+                onChange={handleChange}
+                placeholder="Leave any instructions for delivery."
+              />
+            </div>
+          </section>
+
+          {/* ================= PAYMENT ================= */}
+
+          <section className="checkout-card">
+            <h2 className="checkout-card__title">💵 Payment Method</h2>
+
+            <label className="payment-card payment-card--selected">
+              <input type="radio" checked readOnly />
+
+              <div>
+                <strong>Cash on Delivery</strong>
+
+                <p>Pay after receiving your wholesale order.</p>
+
+                <ul className="payment-benefits">
+                  <li>✔ Invoice Included</li>
+
+                  <li>✔ Email Confirmation</li>
+
+                  <li>✔ WhatsApp Confirmation</li>
+
+                  <li>✔ Delivery in 1–2 Business Days</li>
+                </ul>
+              </div>
+            </label>
+          </section>
+        </div>
+
+        {/* ================= ORDER SUMMARY ================= */}
+
+        <aside className="checkout-summary checkout-summary--sticky">
+          <h2>Order Summary</h2>
+
+          {items.map(({ product, quantity }) => (
+            <div className="checkout-summary__item" key={product._id}>
+              <div className="checkout-summary__product">
+                <h4>{product.name}</h4>
+
+                <small>Qty: {quantity}</small>
+              </div>
+
+              <strong>{formatCurrency(product.sellingPrice * quantity)}</strong>
+            </div>
+          ))}
+
+          <div className="checkout-summary__row">
+            <span>Subtotal</span>
+            <span>{formatCurrency(subtotal)}</span>
+          </div>
+
+          {discount > 0 && (
+            <div className="checkout-summary__row checkout-summary__row--positive">
+              <span>Discount</span>
+              <span>-{formatCurrency(discount)}</span>
+            </div>
+          )}
+
+          <div className="checkout-summary__row">
+            <span>Delivery</span>
+            <span>{deliveryCharges === 0 ? 'FREE' : formatCurrency(deliveryCharges)}</span>
+          </div>
+
+          <div className="checkout-summary__row">
+            <span>Tax</span>
+            <span>{formatCurrency(tax)}</span>
+          </div>
+
+          <div className="checkout-summary__total">
+            <span>Grand Total</span>
+
+            <span>{formatCurrency(grandTotal)}</span>
+          </div>
+
+          <div className="summary-trust">
+            <p>✔ Cash on Delivery</p>
+
+            <p>✔ Invoice Included</p>
+
+            <p>✔ Email Confirmation</p>
+
+            <p>✔ WhatsApp Confirmation</p>
+          </div>
+
+          <Button
+            className="button--primary button--full"
+            onClick={handlePlaceOrder}
+            disabled={placing}
+          >
+            {placing ? 'Placing Order...' : `Place Wholesale Order • ${formatCurrency(grandTotal)}`}
+
+            <FiCheck />
+          </Button>
+        </aside>
+      </div>
+
+      <Modal
+        open={showModal}
+        onClose={() => {}}
+        title={orderSummary ? 'Order successful' : 'Placing your order'}
+      >
+        <div style={{ textAlign: 'center', padding: 24 }}>
+          {!orderSummary ? (
+            <div>
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 1 }}
+                style={{ margin: '0 auto', width: 48, height: 48 }}
+              >
+                <svg width="48" height="48" viewBox="0 0 50 50">
+                  <circle
+                    cx="25"
+                    cy="25"
+                    r="20"
+                    stroke="#0c831f"
+                    strokeWidth="4"
+                    strokeDasharray="31.4 31.4"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </motion.div>
+              <h3 style={{ marginTop: 12 }}>Placing your order…</h3>
+            </div>
+          ) : (
+            <div>
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+              >
+                <div
+                  style={{
+                    width: 96,
+                    height: 96,
+                    borderRadius: 96,
+                    background: '#e6ffed',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto',
+                  }}
+                >
+                  <FiCheck style={{ color: '#0c831f', width: 40, height: 40 }} aria-hidden="true" />
+                </div>
+              </motion.div>
+              <h3 style={{ marginTop: 12 }}>Order placed</h3>
+              <p>
+                Order ID: <strong>{orderSummary.orderNumber}</strong>
+              </p>
+              <p>
+                Payment: <strong>Cash on Delivery</strong>
+              </p>
+              <p style={{ marginTop: 8 }}>
+                <em>We have sent a confirmation to your account.</em>
+              </p>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+                <Button
+                  className="button--soft"
+                  onClick={() => {
+                    navigateRef.current = true
+                    setShowModal(false)
+                    navigate('/products')
+                  }}
+                >
+                  Continue shopping
+                </Button>
+                <Button
+                  className="button--primary"
+                  onClick={() => {
+                    navigateRef.current = true
+                    setShowModal(false)
+                    navigate('/orders')
+                  }}
+                >
+                  View orders
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
+    </div>
+  )
+}

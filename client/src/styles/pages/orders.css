@@ -1,0 +1,311 @@
+/* ==========================================================
+   ORDERS PAGE
+   ========================================================== */
+
+.orders-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ==========================================================
+   TOOLBAR
+   ========================================================== */
+
+.orders-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.orders-toolbar__search {
+  flex: 1;
+  min-width: 300px;
+}
+
+.orders-toolbar__filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.orders-toolbar__filters .field__input {
+  min-width: 180px;
+}
+
+/* ==========================================================
+   ORDERS LIST
+   ========================================================== */
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+.orders-page .page-heading {
+  margin-bottom: 0;
+}
+
+.orders-page .eyebrow {
+  color: var(--color-primary);
+  letter-spacing: 0.12em;
+}
+
+.orders-page h1 {
+  margin-top: 0.35rem;
+}
+
+/* ==========================================================
+   EMPTY STATE
+   ========================================================== */
+
+.orders-page .empty-state {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  padding: 4rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.orders-page .empty-state__icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 131, 31, 0.08);
+  color: var(--color-primary);
+  font-size: 2.5rem;
+}
+
+.orders-page .empty-state h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.orders-page .empty-state p {
+  color: var(--color-text-muted);
+  max-width: 420px;
+  margin: 0 auto 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.orders-page .empty-state .button {
+  margin-top: 0.5rem;
+}
+
+/* ==========================================================
+   FILTERS
+   ========================================================== */
+
+.orders-toolbar select,
+.orders-toolbar input {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.orders-toolbar select:hover,
+.orders-toolbar input:hover {
+  border-color: rgba(12, 131, 31, 0.35);
+}
+
+.orders-toolbar select:focus,
+.orders-toolbar input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(12, 131, 31, 0.12);
+}
+
+/* ==========================================================
+   STICKY TOOLBAR
+   ========================================================== */
+
+@media (min-width: 992px) {
+  .orders-toolbar {
+    position: sticky;
+    top: 88px;
+    z-index: 10;
+  }
+}
+
+/* ==========================================================
+   LOADING
+   ========================================================== */
+
+.orders-list--loading {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ==========================================================
+   PAGE ANIMATION
+   ========================================================== */
+
+.orders-list > * {
+  animation: orderFade 0.35s ease;
+}
+
+@keyframes orderFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================
+   SEARCH BAR
+   ========================================================== */
+
+.orders-toolbar__search .field {
+  margin-bottom: 0;
+}
+
+.orders-toolbar__search input {
+  background: var(--color-background);
+}
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+
+@media (max-width: 992px) {
+  .orders-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-toolbar__search {
+    min-width: 100%;
+  }
+
+  .orders-toolbar__filters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .orders-toolbar__filters .field__input {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+
+@media (max-width: 768px) {
+  .orders-page {
+    gap: 1.5rem;
+  }
+
+  .orders-toolbar {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .orders-toolbar__filters {
+    grid-template-columns: 1fr;
+  }
+
+  .orders-page .page-heading h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .orders-toolbar {
+    gap: 1rem;
+  }
+
+  .orders-page .page-heading h1 {
+    font-size: 1.75rem;
+  }
+
+  .orders-page .empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .orders-page .empty-state__icon {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+.orders-toolbar select:focus-visible,
+.orders-toolbar input:focus-visible {
+  outline: 3px solid rgba(12, 131, 31, 0.25);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   MICRO INTERACTIONS
+   ========================================================== */
+
+.orders-toolbar {
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.orders-toolbar:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.orders-toolbar select,
+.orders-toolbar input {
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.orders-list > * {
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+/* ==========================================================
+   PRINT
+   ========================================================== */
+
+@media print {
+  .orders-toolbar {
+    display: none;
+  }
+
+  .orders-list {
+    gap: 1rem;
+  }
+}

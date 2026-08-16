@@ -1,0 +1,201 @@
+/* ==========================================================
+   AUTH PAGES (Forgot Password, Reset Password)
+   ========================================================== */
+
+.auth-page {
+  min-height: 100vh;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: rgb(var(--paper));
+
+  padding: 2rem 1rem;
+}
+
+.auth-page__inner {
+  width: 100%;
+
+  max-width: 440px;
+}
+
+.auth-card {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 1.5rem;
+}
+
+.auth-card h1 {
+  margin: 0;
+
+  font-size: 1.75rem;
+
+  font-weight: 700;
+
+  color: rgb(var(--ink));
+
+  line-height: 1.2;
+}
+
+.auth-card__subtitle {
+  margin: 0;
+
+  color: rgb(var(--muted));
+
+  font-size: 0.95rem;
+
+  line-height: 1.6;
+}
+
+.auth-card__footer {
+  text-align: center;
+
+  margin: 0;
+
+  font-size: 0.9rem;
+
+  color: rgb(var(--muted));
+}
+
+.auth-card__footer a {
+  color: rgb(var(--green));
+
+  text-decoration: none;
+
+  font-weight: 600;
+}
+
+.auth-card__footer a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================
+   ICONS
+   ========================================================== */
+
+.auth-card__icon {
+  width: 56px;
+
+  height: 56px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  margin: 0 auto;
+
+  font-size: 1.75rem;
+}
+
+.auth-card__icon--success {
+  background: #dcfce7;
+
+  color: #16a34a;
+}
+
+.auth-card__icon--error {
+  background: #fee2e2;
+
+  color: #dc2626;
+}
+
+.auth-card__icon--info {
+  background: #dbeafe;
+
+  color: #2563eb;
+}
+
+/* ==========================================================
+   FORM
+   ========================================================== */
+
+.auth-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 1.25rem;
+}
+
+/* ==========================================================
+   ALERTS
+   ========================================================== */
+
+.auth-alert {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 0.75rem;
+
+  padding: 1rem 1.25rem;
+
+  border-radius: 12px;
+
+  font-size: 0.9rem;
+
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.auth-alert svg {
+  flex-shrink: 0;
+
+  margin-top: 0.1rem;
+
+  font-size: 1.25rem;
+}
+
+.auth-alert--error {
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+
+  color: #991b1b;
+}
+
+.auth-alert--success {
+  background: #f0fdf4;
+
+  border: 1px solid #bbf7d0;
+
+  color: #166534;
+}
+
+.auth-alert--info {
+  background: #eff6ff;
+
+  border: 1px solid #bfdbfe;
+
+  color: #1e40af;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 1.5rem 1rem;
+  }
+
+  .auth-card h1 {
+    font-size: 1.5rem;
+  }
+
+  .auth-card__icon {
+    width: 48px;
+
+    height: 48px;
+
+    font-size: 1.5rem;
+  }
+}
