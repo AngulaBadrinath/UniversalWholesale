@@ -1,8 +1,8 @@
 import { Route } from 'react-router-dom'
 
-import LoginPage from '../pages/auth/LoginPage'
-import SignupPage from '../pages/auth/SignupPage'
-import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
+import LoginPage from '../pages/LoginPage'
+import SignupPage from '../pages/SignupPage'
+import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 
 export function AuthRoutes() {
   return (
