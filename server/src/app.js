@@ -3,6 +3,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import cookieParser from 'cookie-parser'
+import mongoose from 'mongoose'
 import { config } from './config/env.js'
 import { apiLimiter, authLimiter, adminLimiter } from './middleware/rateLimiter.js'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
@@ -31,8 +32,33 @@ if (config.nodeEnv === 'development') {
   app.use(morgan('dev'))
 }
 
+// Render & Cloud Platform Health Checks
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    application: 'Universal Wholesale API',
+    version: '1.0.0',
+    environment: config.nodeEnv || process.env.NODE_ENV || 'production',
+    status: 'Running',
+  })
+})
+
+app.get('/health', (req, res) => {
+  const isConnected = mongoose.connection.readyState === 1
+  res.status(200).json({
+    success: true,
+    status: 'healthy',
+    database: isConnected ? 'connected' : 'disconnected',
+  })
+})
+
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'Universal Wholesale API is running' })
+  const isConnected = mongoose.connection.readyState === 1
+  res.status(200).json({
+    success: true,
+    status: 'healthy',
+    database: isConnected ? 'connected' : 'disconnected',
+  })
 })
 
 if (config.nodeEnv === 'production') {
