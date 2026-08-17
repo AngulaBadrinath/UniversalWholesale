@@ -7,28 +7,55 @@ import { Badge } from './Badge'
 import { Price } from './Price'
 import { QuantitySelector } from './QuantitySelector'
 import { getProductImage } from '../../utils/productImage'
+import { useCart } from '../../hooks/useCart'
 
 export const ProductCard = memo(function ProductCard({
   product,
   onAddToCart,
-  quantity = 0,
+  quantity: propQuantity,
   className = '',
 }) {
+  const { items, addItem, updateQuantity } = useCart()
   const { _id, name, sellingPrice, mrp, weight, brand, sku, stock, lowStockThreshold } = product
 
+  const productId = _id || product.id
   const image = getProductImage(product)
 
   const outOfStock = stock <= 0
   const lowStock = stock > 0 && stock <= (lowStockThreshold || 10)
 
   const discountAmount = Math.max(0, (mrp || sellingPrice) - sellingPrice)
-
   const discountPercent = mrp && mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0
+
+  const cartItemQuantity =
+    propQuantity !== undefined
+      ? propQuantity
+      : items.find((i) => (i.product._id || i.product.id) === productId)?.quantity || 0
+
+  const handleCartChange = (qty) => {
+    if (onAddToCart) {
+      onAddToCart(product, qty)
+      return
+    }
+
+    if (qty === 0) {
+      updateQuantity(productId, 0)
+    } else if (qty === 1 && cartItemQuantity === 0) {
+      addItem(product, 1)
+      try {
+        toast.success('Added to cart')
+      } catch (err) {
+        console.debug(err)
+      }
+    } else {
+      updateQuantity(productId, qty)
+    }
+  }
 
   return (
     <article className={`product-card ${className}`.trim()}>
       <div className="product-card__media">
-        <Link to={`/products/${_id}`} aria-label={name}>
+        <Link to={`/products/${productId}`} aria-label={name}>
           <img
             src={image}
             alt={name}
@@ -58,7 +85,7 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <div className="product-card__body">
-        <Link to={`/products/${_id}`} className="product-card__name">
+        <Link to={`/products/${productId}`} className="product-card__name">
           {name}
         </Link>
 
@@ -93,21 +120,15 @@ export const ProductCard = memo(function ProductCard({
         </div>
 
         <div className="product-card__footer">
-          {quantity > 0 ? (
-            <QuantitySelector value={quantity} onChange={(next) => onAddToCart?.(product, next)} />
+          {cartItemQuantity > 0 ? (
+            <QuantitySelector value={cartItemQuantity} onChange={(next) => handleCartChange(next)} />
           ) : (
             <button
               className="button button--primary button--sm product-card__button"
               type="button"
               disabled={outOfStock}
               onClick={() => {
-                onAddToCart?.(product, 1)
-
-                try {
-                  toast.success('Added to cart')
-                } catch (err) {
-                  console.debug(err)
-                }
+                handleCartChange(1)
               }}
             >
               {outOfStock ? 'Unavailable' : 'Add to Cart'}

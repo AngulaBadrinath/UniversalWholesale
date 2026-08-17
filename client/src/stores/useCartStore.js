@@ -10,31 +10,45 @@ export const useCartStore = create(
 
       addItem: (product, quantity = 1) =>
         set((state) => {
-          const existing = state.items.find((i) => i.product._id === product._id)
+          const prodId = product._id || product.id
+          const normalizedProduct = { ...product, _id: prodId }
+          const existing = state.items.find(
+            (i) => (i.product._id || i.product.id) === prodId,
+          )
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.product._id === product._id
-                  ? { ...i, quantity: Math.min(i.quantity + quantity, 99) }
+                (i.product._id || i.product.id) === prodId
+                  ? {
+                      ...i,
+                      product: { ...i.product, ...normalizedProduct },
+                      quantity: Math.min(i.quantity + quantity, 99),
+                    }
                   : i,
               ),
             }
           }
-          return { items: [...state.items, { product, quantity }] }
+          return { items: [...state.items, { product: normalizedProduct, quantity }] }
         }),
 
       removeItem: (productId) =>
         set((state) => ({
-          items: state.items.filter((i) => i.product._id !== productId),
+          items: state.items.filter(
+            (i) => (i.product._id || i.product.id) !== productId,
+          ),
         })),
 
       updateQuantity: (productId, quantity) =>
         set((state) => ({
           items:
             quantity <= 0
-              ? state.items.filter((i) => i.product._id !== productId)
+              ? state.items.filter(
+                  (i) => (i.product._id || i.product.id) !== productId,
+                )
               : state.items.map((i) =>
-                  i.product._id === productId ? { ...i, quantity: Math.min(quantity, 99) } : i,
+                  (i.product._id || i.product.id) === productId
+                    ? { ...i, quantity: Math.min(quantity, 99) }
+                    : i,
                 ),
         })),
 

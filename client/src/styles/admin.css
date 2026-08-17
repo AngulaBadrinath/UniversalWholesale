@@ -2121,3 +2121,51 @@ I think bah, results it residing some most stack and mera share convention rainy
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* ==========================================================
+   MOBILE & RESPONSIVE BREAKPOINTS FOR ADMIN
+   ========================================================== */
+
+@media (max-width: 1024px) {
+  .admin-layout__main {
+    margin-left: 0 !important;
+  }
+
+  .admin-layout__sidebar {
+    transform: translateX(-100%);
+  }
+
+  .admin-layout--sidebar-open .admin-layout__sidebar {
+    transform: translateX(0);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .admin-layout--sidebar-open .admin-layout__overlay {
+    display: block !important;
+  }
+
+  .admin-layout__body {
+    padding: 16px;
+  }
+
+  .admin-dashboard__stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-dashboard__stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-table-container,
+  .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-header__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
