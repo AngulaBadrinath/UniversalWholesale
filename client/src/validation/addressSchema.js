@@ -10,7 +10,10 @@ export const addressSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
+    .refine((val) => {
+      const digits = val.replace(/\D/g, '')
+      return digits.length === 10 || (digits.length === 11 && digits.startsWith('1'))
+    }, 'Please enter a valid 10-digit US phone number'),
 
   line1: z.string().trim().min(5, 'Address Line 1 is required').max(150),
 
@@ -25,7 +28,7 @@ export const addressSchema = z.object({
   pincode: z
     .string()
     .trim()
-    .regex(/^\d{6}$/, 'Enter a valid 6-digit pincode'),
+    .regex(/^\d{5}(-\d{4})?$/, 'Please enter a valid 5-digit US ZIP code'),
 
   label: z.enum(['Home', 'Office', 'Warehouse', 'Other']),
 

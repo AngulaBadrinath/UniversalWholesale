@@ -113,7 +113,8 @@ export function AdminCustomerDetailPage() {
     totalSpent: summary.totalSpent,
   }
 
-  const phone = customer.phone?.replace(/\D/g, '')
+  let phone = customer.phone?.replace(/\D/g, '') || ''
+  if (phone.length === 10) phone = `1${phone}`
 
   return (
     <div className="admin-page">

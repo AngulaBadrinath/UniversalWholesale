@@ -12,6 +12,7 @@ import {
 
 import { Button } from '../components/ui'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { formatDisplayPhone } from '../utils/phone'
 
 import '../styles/pages/order-success.css'
 
@@ -93,7 +94,7 @@ export function OrderSuccessPage() {
 
               <p>{order.ownerName}</p>
 
-              <p>{order.phone}</p>
+              <p>{formatDisplayPhone(order.phone || order.shippingAddress?.phone)}</p>
 
               <p>{order.shippingAddress.line1}</p>
 
@@ -190,12 +191,6 @@ export function OrderSuccessPage() {
             <span>Delivery</span>
 
             <span>{order.deliveryCharges === 0 ? 'FREE' : formatCurrency(order.deliveryCharges)}</span>
-          </div>
-
-          <div className="summary-row">
-            <span>Tax</span>
-
-            <span>{formatCurrency(order.tax)}</span>
           </div>
 
           <div className="summary-total">

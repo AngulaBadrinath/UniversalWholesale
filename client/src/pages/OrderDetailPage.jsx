@@ -16,7 +16,7 @@ import { useOrder } from '../hooks/useOrders'
 import { useCart } from '../hooks/useCart'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, ErrorState, PageSkeleton, Price } from '../components/ui'
-
+import { formatDisplayPhone } from '../utils/phone'
 import { OrderItem } from '../components/ui/OrderItem'
 import { OrderTimeline } from '../components/ui/OrderTimeline'
 import { ordersApi } from '../services/api'
@@ -227,7 +227,7 @@ export function OrderDetailPage() {
               </p>
 
               <p>
-                {order.shippingAddress?.phone}
+                {formatDisplayPhone(order.shippingAddress?.phone)}
 
                 {order.shippingAddress?.email && ` • ${order.shippingAddress.email}`}
               </p>
@@ -303,12 +303,6 @@ export function OrderDetailPage() {
                 <span>
                   {order.deliveryCharges === 0 ? 'FREE' : formatCurrency(order.deliveryCharges)}
                 </span>
-              </div>
-
-              <div className="checkout-summary__row">
-                <span>Tax</span>
-
-                <span>{formatCurrency(order.tax)}</span>
               </div>
 
               <div className="checkout-summary__total">

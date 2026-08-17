@@ -1,0 +1,84 @@
+/* ==========================================================
+   US PHONE INPUT COMPONENT STYLES
+   Modern Shopify / Stripe inspired US Phone Input
+   ========================================================== */
+
+.us-phone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.us-phone-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  transition: all 0.2s ease-in-out;
+  overflow: hidden;
+  min-height: 44px;
+}
+
+.us-phone-wrapper:focus-within {
+  border-color: rgb(var(--green, 21 128 61));
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+}
+
+.us-phone-wrapper--error {
+  border-color: #ef4444 !important;
+}
+
+.us-phone-wrapper--error:focus-within {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+.us-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.75rem;
+  background-color: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+  height: 100%;
+  min-height: 44px;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.us-phone-flag {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.us-phone-code {
+  font-family: inherit;
+  color: #475569;
+}
+
+.us-phone-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #0f172a;
+  outline: none;
+  min-height: 44px;
+  width: 100%;
+}
+
+.us-phone-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.us-phone-input:disabled {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+  color: #94a3b8;
+}

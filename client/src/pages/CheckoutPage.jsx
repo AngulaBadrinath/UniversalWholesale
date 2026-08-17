@@ -4,8 +4,10 @@ import { FiArrowLeft, FiCheck, FiMapPin, FiNavigation, FiTruck } from 'react-ico
 import { useCart } from '../hooks/useCart'
 import { useCreateOrder } from '../hooks/useOrders'
 import { useAuthStore } from '../stores/useAuthStore'
-import { Button, Input, EmptyState } from '../components/ui'
+import { Button, Input, EmptyState, USPhoneInput } from '../components/ui'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { isValidUsPhone } from '../utils/phone'
+import { isValidUsZip } from '../utils/zip'
 import { Modal } from '../components/ui/Modal'
 import toast from 'react-hot-toast'
 import { motion } from 'framer-motion'
@@ -48,7 +50,7 @@ function validateField(name, value) {
       return ''
     case 'phone':
       if (!v) return 'Phone number is required'
-      if (!/^[+]?[0-9]{10,15}$/.test(v)) return 'Enter a valid phone number (10-15 digits)'
+      if (!isValidUsPhone(v)) return 'Please enter a valid 10-digit US phone number'
       return ''
     case 'email':
       if (!v) return 'Email address is required'
@@ -60,7 +62,7 @@ function validateField(name, value) {
       return ''
     case 'pincode':
       if (!v) return 'ZIP code is required'
-      if (!/^[0-9]{6}$/.test(v)) return 'Enter a valid 6-digit ZIP code'
+      if (!isValidUsZip(v)) return 'Please enter a valid 5-digit US ZIP code'
       return ''
     default:
       return ''
@@ -380,14 +382,14 @@ export function CheckoutPage() {
               </div>
 
               <div className="address-form__row">
-                <Input
+                <USPhoneInput
                   label="Phone Number *"
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   error={errors.phone}
-                  placeholder="+1 234 567 8900"
+                  placeholder="(555) 000-0000"
                   ref={(el) => (fieldRefs.current.phone = el)}
                 />
 
@@ -485,12 +487,14 @@ export function CheckoutPage() {
 
               <div className="address-form__row">
                 <Input
-                  label="ZIP Code *"
+                  label="ZIP Code (5 digits) *"
                   name="pincode"
                   value={form.pincode}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   error={errors.pincode}
+                  placeholder="e.g. 90210"
+                  maxLength={10}
                   ref={(el) => (fieldRefs.current.pincode = el)}
                 />
 
@@ -574,11 +578,6 @@ export function CheckoutPage() {
           <div className="checkout-summary__row">
             <span>Delivery</span>
             <span>{deliveryCharges === 0 ? 'FREE' : formatCurrency(deliveryCharges)}</span>
-          </div>
-
-          <div className="checkout-summary__row">
-            <span>Tax</span>
-            <span>{formatCurrency(tax)}</span>
           </div>
 
           <div className="checkout-summary__total">

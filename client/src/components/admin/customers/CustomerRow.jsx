@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FiEye, FiKey, FiUserCheck, FiUserX } from 'react-icons/fi'
+import { formatDisplayPhone } from '../../../utils/phone'
 
 export function CustomerRow({ customer, busyAction, onToggleStatus, onResetPassword }) {
   const initials = customer.name
@@ -26,7 +27,7 @@ export function CustomerRow({ customer, busyAction, onToggleStatus, onResetPassw
         </div>
       </td>
 
-      <td>{customer.phone}</td>
+      <td>{formatDisplayPhone(customer.phone)}</td>
 
       <td>
         {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : '-'}

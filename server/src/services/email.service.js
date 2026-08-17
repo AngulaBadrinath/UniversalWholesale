@@ -60,10 +60,6 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
           <td style="text-align: right; padding: 8px 0;">${amount}</td>
         </tr>
         <tr>
-          <td style="padding: 8px 0;">Tax (5%)</td>
-          <td style="text-align: right; padding: 8px 0;">${amount ? (parseFloat(amount.replace(/[^0-9.]/g, '')) * 0.05 / 1.05).toFixed(2) : '0.00'}</td>
-        </tr>
-        <tr>
           <td style="padding: 8px 0;">Delivery Charges</td>
           <td style="text-align: right; padding: 8px 0;">${parseFloat(amount.replace(/[^0-9.]/g, '')) >= 499 ? 'Free' : '$29'}</td>
         </tr>
@@ -74,7 +70,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
       </table>
       <p><strong>Delivery Address:</strong><br/>${content || 'As per your saved address'}</p>
       <p><strong>Expected Delivery:</strong> 2-3 business days</p>
-      <p><strong>Support Contact:</strong> support@universalwholesale.com | +91-9876543210</p>
+      <p><strong>Support Contact:</strong> support@universalwholesale.com | +1 (555) 012-3456</p>
     `
   } else if (type === 'payment_success') {
     body = `<p>Hi <strong>${name}</strong>,</p><p>Your payment of <strong>${amount}</strong> for order <strong>#${orderNumber}</strong> was successful.</p>`
@@ -94,7 +90,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
       <h2 style="color:${brandColor}; margin-top: 0;">Order Update</h2>
       <p>Your order <strong>#${orderNumber}</strong> status has been updated to <strong style="color:${brandColor}">${status}</strong>.</p>
       <p><strong>Next Step:</strong> ${nextSteps[status] || 'We will notify you of further updates.'}</p>
-      <p><strong>Support Contact:</strong> support@universalwholesale.com | +91-9876543210</p>
+      <p><strong>Support Contact:</strong> support@universalwholesale.com | +1 (555) 012-3456</p>
     `
   } else if (type === 'order_cancelled') {
     body = `<p>Hi <strong>${name}</strong>,</p><p>Your order <strong>#${orderNumber}</strong> has been cancelled.</p>`

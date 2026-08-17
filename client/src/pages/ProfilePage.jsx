@@ -5,8 +5,8 @@ import { ProfileHeader, ProfileMenu } from '../components/profile'
 import { useProfile } from '../hooks/useProfile'
 import { PageSkeleton } from '../components/ui/AsyncStates'
 import { Button } from '../components/ui/Button'
-
-const PHONE_REGEX = /^[+]?[0-9]{10,15}$/
+import { USPhoneInput } from '../components/ui/USPhoneInput'
+import { isValidUsPhone } from '../utils/phone'
 
 const INITIAL_FORM = {
   firstName: '',
@@ -58,7 +58,7 @@ export function ProfilePage() {
     if (!form.firstName.trim()) next.firstName = 'First name is required'
     if (!form.lastName.trim()) next.lastName = 'Last name is required'
     if (!form.phone.trim()) next.phone = 'Phone number is required'
-    else if (!PHONE_REGEX.test(form.phone.trim())) next.phone = 'Enter a valid phone number'
+    else if (!isValidUsPhone(form.phone.trim())) next.phone = 'Please enter a valid 10-digit US phone number'
 
     return next
   }
@@ -148,17 +148,13 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Phone Number</label>
-            <input
-              type="tel"
-              value={form.phone}
-              onChange={(event) => handleChange('phone', event.target.value)}
-              className={inputClass(Boolean(errors.phone))}
-              placeholder="+91 98765 43210"
-            />
-            {errors.phone && <p className="text-sm text-red-500">{errors.phone}</p>}
-          </div>
+          <USPhoneInput
+            label="Phone Number"
+            value={form.phone}
+            onChange={(event) => handleChange('phone', event.target.value)}
+            error={errors.phone}
+            placeholder="(555) 000-0000"
+          />
 
           <div className="space-y-1">
             <label className="text-sm font-medium">Email (Read Only)</label>

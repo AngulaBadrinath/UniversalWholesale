@@ -1,4 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Controller } from 'react-hook-form'
 
 import { useSignupForm, useAuth } from '../hooks'
 
@@ -14,6 +15,7 @@ import {
 } from '../components/auth'
 
 import { Button } from '../components/ui/Button'
+import { USPhoneInput } from '../components/ui/USPhoneInput'
 
 import { AUTH_ROUTES } from '../constants/authRoutes'
 import { getFirebaseErrorMessage } from '../utils/firebaseErrors'
@@ -27,6 +29,7 @@ export function SignupPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useSignupForm()
 
@@ -81,12 +84,19 @@ export function SignupPage() {
             {...register('email')}
           />
 
-          <AuthInput
-            label="Phone Number"
-            type="tel"
-            placeholder="+91 98765 43210"
-            error={errors.phone?.message}
-            {...register('phone')}
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <USPhoneInput
+                label="Phone Number"
+                placeholder="(555) 000-0000"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.phone?.message}
+              />
+            )}
           />
 
           <PasswordInput

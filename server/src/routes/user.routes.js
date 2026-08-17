@@ -10,7 +10,15 @@ router.use(protect)
 
 const profileSchema = z.object({
   name: z.string().min(2).max(60).optional(),
-  phone: z.string().regex(/^[+]?[0-9]{10,15}$/).optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => {
+      if (!val) return true
+      const d = val.replace(/\D/g, '')
+      return d.length === 10 || (d.length === 11 && d.startsWith('1'))
+    }, 'Please enter a valid 10-digit US phone number')
+    .optional(),
   avatar: z.string().url().optional(),
   firstName: z.string().trim().max(60).optional(),
   lastName: z.string().trim().max(60).optional(),

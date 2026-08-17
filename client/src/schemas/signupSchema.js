@@ -13,7 +13,10 @@ export const signupSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^[+]?[0-9]{10,15}$/, 'Please enter a valid phone number'),
+      .refine((val) => {
+        const digits = val.replace(/\D/g, '')
+        return digits.length === 10 || (digits.length === 11 && digits.startsWith('1'))
+      }, 'Please enter a valid 10-digit US phone number'),
 
     password: z
       .string()

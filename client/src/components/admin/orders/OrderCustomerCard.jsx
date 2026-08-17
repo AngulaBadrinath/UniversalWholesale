@@ -1,3 +1,5 @@
+import { formatDisplayPhone } from '../../../utils/phone'
+
 export function OrderCustomerCard({ order }) {
   const customer = order.shippingAddress
 
@@ -27,7 +29,7 @@ export function OrderCustomerCard({ order }) {
         <p>
           <strong>Phone</strong>
           <br />
-          {phone}
+          {formatDisplayPhone(phone)}
         </p>
 
         {email && (

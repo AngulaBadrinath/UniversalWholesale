@@ -3,9 +3,10 @@ import { FiEdit, FiPrinter, FiMail, FiMessageCircle } from 'react-icons/fi'
 import { Button } from '../../ui'
 
 export function OrderActions({ onStatus, onPrint, order }) {
-  const phone = order.shippingAddress.phone.replace(/\D/g, '')
+  let phone = (order?.shippingAddress?.phone || '').replace(/\D/g, '')
+  if (phone.length === 10) phone = `1${phone}`
 
-  const email = order.shippingAddress.email
+  const email = order?.shippingAddress?.email
 
   return (
     <div className="admin-actions">

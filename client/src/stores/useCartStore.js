@@ -73,16 +73,12 @@ export const useCartStore = create(
         return subtotal >= freeDeliveryThreshold ? 0 : deliveryFee
       },
 
-      getTax: () => {
-        const { taxRate = 0 } = useSettingsStore.getState().settings
-        return Math.round(get().getSubtotal() * (taxRate / 100) * 100) / 100
-      },
+      getTax: () => 0,
 
       getGrandTotal: () => {
         const subtotal = get().getSubtotal()
         const delivery = get().getDeliveryCharges()
-        const tax = get().getTax()
-        return Math.round((subtotal + delivery + tax) * 100) / 100
+        return Math.round((subtotal + delivery) * 100) / 100
       },
 
       getItemCount: () => {

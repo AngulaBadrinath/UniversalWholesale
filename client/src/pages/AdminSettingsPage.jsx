@@ -49,10 +49,6 @@ export function AdminSettingsPage() {
       </div>
 
       <div className="admin-mt">
-        <TaxSettings settings={settings} updateField={updateField} />
-      </div>
-
-      <div className="admin-mt">
         <NotificationSettings settings={settings} updateField={updateField} />
       </div>
     </div>

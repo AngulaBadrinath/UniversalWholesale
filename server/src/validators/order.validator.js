@@ -3,13 +3,19 @@ import { z } from 'zod'
 export const addressSchema = z.object({
   businessName: z.string().min(2).max(120),
   ownerName: z.string().min(2).max(60),
-  phone: z.string().regex(/^[+]?[0-9]{10,15}$/, 'Please enter a valid phone number'),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => {
+      const d = val.replace(/\D/g, '')
+      return d.length === 10 || (d.length === 11 && d.startsWith('1'))
+    }, 'Please enter a valid 10-digit US phone number'),
   email: z.union([z.literal(''), z.string().email()]).optional().default(''),
   line1: z.string().min(3).max(200),
   line2: z.string().max(200).optional().default(''),
   city: z.string().min(2).max(80),
   state: z.string().min(2).max(80),
-  pincode: z.string().regex(/^[0-9]{6}$/, 'Please enter a valid 6-digit pincode'),
+  pincode: z.string().trim().regex(/^\d{5}(-\d{4})?$/, 'Please enter a valid 5-digit US ZIP code'),
   deliveryNotes: z.string().max(500).optional().default(''),
   currentLocation: z.string().max(500).optional().default(''),
 })

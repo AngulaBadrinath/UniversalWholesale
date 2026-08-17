@@ -85,8 +85,8 @@ export const createOrder = asyncHandler(async (req, res) => {
 
   // Calculate charges from database settings
   const deliveryCharges = subtotal >= freeDeliveryThreshold ? 0 : deliveryFee
-  const tax = Math.round((subtotal * taxRate) / 100 * 100) / 100
-  const grandTotal = Math.round((subtotal + deliveryCharges + tax) * 100) / 100
+  const tax = 0
+  const grandTotal = Math.round((subtotal + deliveryCharges) * 100) / 100
 
   const reservedItems = []
   let order

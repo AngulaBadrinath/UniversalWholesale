@@ -1,16 +1,18 @@
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { addressSchema, addressDefaultValues } from '../../validation/addressSchema'
 import { AuthInput } from '../auth'
 import { Button } from '../ui/Button'
+import { USPhoneInput } from '../ui/USPhoneInput'
 
 export function AddressForm({ initialValues = addressDefaultValues, onSubmit, loading = false }) {
   const {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(addressSchema),
@@ -34,11 +36,19 @@ export function AddressForm({ initialValues = addressDefaultValues, onSubmit, lo
           {...register('fullName')}
         />
 
-        <AuthInput
-          label="Mobile Number"
-          placeholder="9876543210"
-          error={errors.phone?.message}
-          {...register('phone')}
+        <Controller
+          name="phone"
+          control={control}
+          render={({ field }) => (
+            <USPhoneInput
+              label="Phone Number"
+              placeholder="(555) 000-0000"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.phone?.message}
+            />
+          )}
         />
       </div>
 
@@ -51,24 +61,30 @@ export function AddressForm({ initialValues = addressDefaultValues, onSubmit, lo
 
       <AuthInput
         label="Address Line 2"
-        placeholder="Apartment, Floor (Optional)"
+        placeholder="Apartment, Suite, Unit (Optional)"
         error={errors.line2?.message}
         {...register('line2')}
       />
 
       <AuthInput
         label="Landmark"
-        placeholder="Near..."
+        placeholder="Near landmark (Optional)"
         error={errors.landmark?.message}
         {...register('landmark')}
       />
 
       <div className="grid gap-5 md:grid-cols-3">
-        <AuthInput label="City" error={errors.city?.message} {...register('city')} />
+        <AuthInput label="City" placeholder="City" error={errors.city?.message} {...register('city')} />
 
-        <AuthInput label="State" error={errors.state?.message} {...register('state')} />
+        <AuthInput label="State" placeholder="State / Province" error={errors.state?.message} {...register('state')} />
 
-        <AuthInput label="Pincode" error={errors.pincode?.message} {...register('pincode')} />
+        <AuthInput
+          label="ZIP Code"
+          placeholder="e.g. 90210"
+          helperText="5-digit US ZIP Code"
+          error={errors.pincode?.message}
+          {...register('pincode')}
+        />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">

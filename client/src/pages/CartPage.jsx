@@ -157,12 +157,6 @@ export function CartPage() {
             <span>{deliveryCharges === 0 ? 'FREE' : formatCurrency(deliveryCharges)}</span>
           </div>
 
-          <div className="cart-summary__row">
-            <span>Tax</span>
-
-            <span>{formatCurrency(tax)}</span>
-          </div>
-
           <div className="cart-summary__total">
             <span>Grand Total</span>
 

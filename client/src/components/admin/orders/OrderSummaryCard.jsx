@@ -51,12 +51,6 @@ export function OrderSummaryCard({ order }) {
           <strong>{formatCurrency(order?.deliveryCharges || 0)}</strong>
         </div>
 
-        <div className="summary-item">
-          <span>Tax</span>
-
-          <strong>{formatCurrency(order?.tax || 0)}</strong>
-        </div>
-
         <div
           className="summary-item"
           style={{

@@ -1,4 +1,5 @@
 import { FiCheckCircle, FiEdit2, FiHome, FiMapPin, FiTrash2 } from 'react-icons/fi'
+import { formatDisplayPhone } from '../../utils/phone'
 
 export function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
   return (
@@ -20,7 +21,7 @@ export function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
 
           <p className="mt-2 font-medium">{address.fullName}</p>
 
-          <p className="text-sm text-gray-600 dark:text-gray-400">{address.phone}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">{formatDisplayPhone(address.phone)}</p>
         </div>
       </div>
 

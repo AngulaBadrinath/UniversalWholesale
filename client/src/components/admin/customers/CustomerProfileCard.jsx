@@ -1,4 +1,5 @@
 import { FiMail, FiPhone } from 'react-icons/fi'
+import { formatDisplayPhone } from '../../../utils/phone'
 
 export function CustomerProfileCard({ customer }) {
   const initials = customer.name
@@ -32,7 +33,7 @@ export function CustomerProfileCard({ customer }) {
       </p>
 
       <p>
-        <FiPhone /> {customer.phone || '-'}
+        <FiPhone /> {formatDisplayPhone(customer.phone)}
       </p>
     </section>
   )
