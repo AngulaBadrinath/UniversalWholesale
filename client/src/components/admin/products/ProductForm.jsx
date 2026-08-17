@@ -27,7 +27,7 @@ export function ProductForm({ product, onSubmit, onCancel }) {
         const res = await adminApi.categories.list()
         setCategories(res.data.data.categories)
       } catch (err) {
-        console.error(err)
+        // Categories list optional fallback
       }
     }
 
@@ -66,7 +66,6 @@ export function ProductForm({ product, onSubmit, onCancel }) {
   }
 
   function submit(values) {
-    console.log(values)
     onSubmit({
       ...product,
 

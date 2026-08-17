@@ -42,11 +42,7 @@ export const ProductCard = memo(function ProductCard({
       updateQuantity(productId, 0)
     } else if (qty === 1 && cartItemQuantity === 0) {
       addItem(product, 1)
-      try {
-        toast.success('Added to cart')
-      } catch (err) {
-        console.debug(err)
-      }
+      toast.success('Added to cart')
     } else {
       updateQuantity(productId, qty)
     }

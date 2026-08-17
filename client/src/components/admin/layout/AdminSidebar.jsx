@@ -14,8 +14,8 @@ export function AdminSidebar({ closeSidebar }) {
   async function handleLogout() {
     try {
       await logout()
-    } catch (err) {
-      console.error(err)
+    } catch {
+      // Handled in store
     }
   }
 

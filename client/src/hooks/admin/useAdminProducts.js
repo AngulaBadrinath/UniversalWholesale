@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
 import { adminApi } from '../../services/api/admin.api'
 
 export function useAdminProducts() {
@@ -22,7 +23,7 @@ export function useAdminProducts() {
 
       setProducts(data.data.products)
     } catch (err) {
-      console.error(err)
+      toast.error(err?.message || 'Failed to load products')
     } finally {
       setLoading(false)
     }
@@ -82,9 +83,9 @@ export function useAdminProducts() {
       }
 
       closeModal()
+      toast.success(selectedProduct ? 'Product updated' : 'Product created')
     } catch (err) {
-      console.error(err)
-      alert(err.message)
+      toast.error(err?.message || 'Failed to save product')
     }
   }
 
@@ -107,9 +108,9 @@ export function useAdminProducts() {
       setProducts((prev) => prev.filter((p) => p._id !== selectedProduct._id))
 
       closeDelete()
+      toast.success('Product deleted')
     } catch (err) {
-      console.error(err)
-      alert(err.message)
+      toast.error(err?.message || 'Failed to delete product')
     }
   }
 
