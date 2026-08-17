@@ -23,6 +23,10 @@ import './styles/admin.css'
 
 import App from './App.jsx'
 import { AuthProvider } from './contexts/AuthContext'
+import { setupInterceptors } from './services/api'
+
+// Initialize Axios interceptors immediately at module load time
+setupInterceptors()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
