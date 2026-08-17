@@ -85,15 +85,19 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <div className="product-card__body">
-        <Link to={`/products/${productId}`} className="product-card__name">
+        {!outOfStock && lowStock && (
+          <span className="product-card__stock-tag product-card__stock-tag--low">
+            ⚠️ Low Stock ({stock} left)
+          </span>
+        )}
+
+        <Link to={`/products/${productId}`} className="product-card__name" title={name}>
           {name}
         </Link>
 
         <div className="product-card__meta">
           {brand && <span className="product-card__brand">{brand}</span>}
-
           {brand && weight && <span className="product-card__separator">•</span>}
-
           {weight && <span className="product-card__unit">{weight}</span>}
         </div>
 
@@ -102,20 +106,29 @@ export const ProductCard = memo(function ProductCard({
         {outOfStock ? (
           <p className="product-card__stock product-card__stock--out">Currently unavailable</p>
         ) : (
-          <p className="product-card__stock product-card__stock--available">
-            {stock} units available
-          </p>
+          !lowStock && (
+            <p className="product-card__stock product-card__stock--available">
+              ✔ {stock} units available
+            </p>
+          )
         )}
 
-        <div className="product-card__pricing">
-          <Price amount={sellingPrice} />
-
+        <div className="product-card__pricing-stack">
           {mrp > sellingPrice && (
-            <>
+            <div className="product-card__mrp-row">
+              <span className="product-card__mrp-label">MRP:</span>
               <span className="product-card__mrp">${mrp.toFixed(2)}</span>
+            </div>
+          )}
 
-              <span className="product-card__save">Save ${discountAmount.toFixed(2)}</span>
-            </>
+          <div className="product-card__price-row">
+            <span className="product-card__price">${sellingPrice.toFixed(2)}</span>
+          </div>
+
+          {discountAmount > 0 && (
+            <div className="product-card__save-tag">
+              Save ${discountAmount.toFixed(2)} ({discountPercent}% OFF)
+            </div>
           )}
         </div>
 

@@ -53,7 +53,11 @@ export function ProductDetailPage() {
 
   const lowStock = product.stock > 0 && product.stock <= (product.lowStockThreshold || 10)
 
-  const savings = product.mrp - product.sellingPrice
+  const savings = Math.max(0, (product.mrp || product.sellingPrice) - product.sellingPrice)
+  const discountPercent =
+    product.mrp && product.mrp > product.sellingPrice
+      ? Math.round((savings / product.mrp) * 100)
+      : 0
 
   const handleAddToCart = () => {
     if (quantity === 0) {
@@ -121,19 +125,21 @@ export function ProductDetailPage() {
           </div>
 
           <div className="price-card">
-            <div className="price-card__current">
-              <Price amount={product.sellingPrice} />
-            </div>
-
             {product.mrp > product.sellingPrice && (
-              <>
-                <div className="price-card__mrp">
-                  <Price amount={product.mrp} />
-                </div>
-
-                <div className="price-card__saving">Save ${savings.toFixed(2)}</div>
-              </>
+              <div className="price-card__mrp-line">
+                <span className="price-card__mrp-label">MRP:</span>
+                <span className="price-card__mrp-amount">${product.mrp.toFixed(2)}</span>
+              </div>
             )}
+
+            <div className="price-card__selling-line">
+              <span className="price-card__selling-amount">${product.sellingPrice.toFixed(2)}</span>
+              {savings > 0 && (
+                <span className="price-card__savings-badge">
+                  Save ${savings.toFixed(2)} {discountPercent > 0 ? `(${discountPercent}% OFF)` : ''}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="stock-card">
