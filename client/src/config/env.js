@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 const environmentSchema = z.object({
-  VITE_API_BASE_URL: z.string().default(''),
+  VITE_API_URL: z.string().optional(),
+  VITE_API_BASE_URL: z.string().optional(),
   VITE_APP_NAME: z.string().default('Universal Wholesale'),
 
   VITE_FIREBASE_API_KEY: z.string().min(1),
@@ -14,8 +15,16 @@ const environmentSchema = z.object({
 
 const parsed = environmentSchema.parse(import.meta.env)
 
+let resolvedApiUrl = parsed.VITE_API_URL || parsed.VITE_API_BASE_URL
+
+if (!resolvedApiUrl) {
+  resolvedApiUrl = import.meta.env.DEV ? '/api' : 'http://localhost:5000/api'
+}
+
+resolvedApiUrl = resolvedApiUrl.replace(/\/$/, '')
+
 export const env = Object.freeze({
-  apiBaseUrl: parsed.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  apiBaseUrl: resolvedApiUrl,
   appName: parsed.VITE_APP_NAME,
   firebase: {
     apiKey: parsed.VITE_FIREBASE_API_KEY,

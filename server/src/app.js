@@ -18,10 +18,32 @@ import { settingsRoutes } from './routes/setting.routes.js'
 
 const app = express()
 
+const defaultOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:5175',
+  'http://127.0.0.1:5173',
+  'https://universal-wholesale-mu.vercel.app',
+]
+
+const envOrigins = config.clientUrl
+  ? config.clientUrl.split(',').map((o) => o.trim()).filter(Boolean)
+  : []
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]))
+
 app.use(
   cors({
-    origin: config.clientUrl.split(',').map((o) => o.trim()),
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true)
+      } else {
+        callback(new Error(`CORS policy: Origin ${origin} not allowed`))
+      }
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
   }),
 )
 app.use(helmet())
