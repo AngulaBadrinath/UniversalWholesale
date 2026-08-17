@@ -56,8 +56,23 @@ export function OrdersPage() {
     clearCart()
 
     order.items.forEach((item) => {
-      if (item.product) {
-        addItem(item.product, item.quantity)
+      const productObj =
+        typeof item.product === 'object' && item.product !== null
+          ? item.product
+          : {
+              _id: item.product || item.productId,
+              name: item.name,
+              images: [item.image || item.imageUrl],
+              brand: item.brand,
+              weight: item.weight,
+              sku: item.sku,
+              sellingPrice: item.sellingPrice,
+              mrp: item.mrp,
+              stock: 99,
+            }
+
+      if (productObj._id) {
+        addItem(productObj, item.quantity || 1)
       }
     })
 

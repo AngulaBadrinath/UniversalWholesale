@@ -25,7 +25,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 
   // Validate products and calculate totals
   const productIds = items.map((i) => i.product)
-  const products = await Product.find({ _id: { $in: productIds }, isActive: true, isDeleted: false })
+  const products = await Product.find({ _id: { $in: productIds }, isActive: true, isDeleted: false }).populate('category')
 
   if (products.length !== items.length) {
     throw new AppError('One or more products are unavailable', 400)
@@ -46,20 +46,40 @@ export const createOrder = asyncHandler(async (req, res) => {
 
     const itemTotal = product.sellingPrice * item.quantity
     const itemMrp = product.mrp * item.quantity
+    const itemDiscount =
+      product.discount ||
+      (product.mrp > product.sellingPrice ? Math.round(((product.mrp - product.sellingPrice) / product.mrp) * 100) : 0)
+
     subtotal += itemTotal
     discountAmount += itemMrp - itemTotal
 
+    const productImg =
+      (Array.isArray(product.images) && product.images[0]) || product.image || ''
+    const categoryName =
+      product.category?.name || (typeof product.category === 'string' ? product.category : '') || ''
+
     orderItems.push({
       product: product._id,
+      productId: product._id.toString(),
       name: product.name,
-      image: product.images[0] || '',
-      brand: product.brand,
-      weight: product.weight,
-      sku: product.sku,
+      image: productImg,
+      imageUrl: productImg,
+      thumbnailUrl: productImg,
+      brand: product.brand || '',
+      category: categoryName,
+      weight: product.weight || '',
+      packSize: product.weight || '',
+      unit: product.weight || '',
+      sku: product.sku || '',
       quantity: item.quantity,
+      orderedQuantity: item.quantity,
       mrp: product.mrp,
       sellingPrice: product.sellingPrice,
-      discount: product.discount,
+      price: product.sellingPrice,
+      discount: itemDiscount,
+      discountPercentage: itemDiscount,
+      subtotal: Math.round(itemTotal * 100) / 100,
+      productStatusAtPurchase: product.isActive ? 'active' : 'inactive',
     })
   }
 

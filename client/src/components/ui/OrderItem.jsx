@@ -1,37 +1,94 @@
 import { Link } from 'react-router-dom'
-import { FiPackage } from 'react-icons/fi'
+import { FiPackage, FiCheck } from 'react-icons/fi'
 import { Price } from './Price'
 import { getProductImage } from '../../utils/productImage'
 
 export function OrderItem({ item }) {
-  const product = item.product || {}
+  if (!item) return null
 
-  const image = getProductImage(product)
+  // 1. Robust Product ID resolution (handles populated object or raw ObjectId string)
+  const rawProduct = item.product
+  const productId =
+    (typeof rawProduct === 'object'
+      ? rawProduct?._id || rawProduct?.id
+      : typeof rawProduct === 'string' && rawProduct.length === 24
+        ? rawProduct
+        : null) ||
+    item.productId ||
+    null
 
-  const quantity = item.quantity ?? 1
+  const productUrl = productId ? `/products/${productId}` : null
 
-  const unitPrice = item.sellingPrice ?? product.sellingPrice ?? 0
+  // 2. Immutable Order Snapshot values with resilient fallbacks
+  const name = item.name || (typeof rawProduct === 'object' ? rawProduct?.name : '') || 'Product'
+  const brand = item.brand || (typeof rawProduct === 'object' ? rawProduct?.brand : '') || ''
+  const sku = item.sku || (typeof rawProduct === 'object' ? rawProduct?.sku : '') || ''
+  const weight =
+    item.weight ||
+    item.packSize ||
+    item.unit ||
+    (typeof rawProduct === 'object' ? rawProduct?.weight : '') ||
+    ''
 
-  const total = quantity * unitPrice
+  const quantity = Number(item.quantity ?? item.orderedQuantity ?? 1)
+  const sellingPrice = Number(
+    item.sellingPrice ??
+      item.price ??
+      (typeof rawProduct === 'object' ? rawProduct?.sellingPrice : 0) ??
+      0,
+  )
+  const mrp = Number(
+    item.mrp ?? (typeof rawProduct === 'object' ? rawProduct?.mrp : sellingPrice) ?? sellingPrice,
+  )
+  const discountAmount = Math.max(0, mrp - sellingPrice)
+  const discountPercent =
+    item.discount ?? (mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0)
+
+  const total = Number(item.subtotal ?? quantity * sellingPrice)
+
+  // 3. Image resolution using dedicated item snapshot
+  const image = getProductImage(item)
 
   return (
     <article className="order-item">
-      {/* Product Image */}
-
-      <Link to={`/products/${product._id}`} className="order-item__image">
-        <img src={image} alt={product.name} loading="lazy" />
-      </Link>
+      {/* Product Image Link */}
+      {productUrl ? (
+        <Link to={productUrl} className="order-item__image" aria-label={name}>
+          <img
+            src={image}
+            alt={name}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.src = '/placeholder-product.png'
+            }}
+          />
+        </Link>
+      ) : (
+        <div className="order-item__image" aria-label={name}>
+          <img
+            src={image}
+            alt={name}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.src = '/placeholder-product.png'
+            }}
+          />
+        </div>
+      )}
 
       {/* Product Info */}
-
       <div className="order-item__content">
         <div className="order-item__top">
           <div>
-            <Link to={`/products/${product._id}`} className="order-item__title">
-              {product.name}
-            </Link>
+            {productUrl ? (
+              <Link to={productUrl} className="order-item__title">
+                {name}
+              </Link>
+            ) : (
+              <span className="order-item__title">{name}</span>
+            )}
 
-            <p className="order-item__brand">{product.brand}</p>
+            {brand && <p className="order-item__brand">{brand}</p>}
           </div>
 
           <FiPackage className="order-item__icon" />
@@ -43,22 +100,27 @@ export function OrderItem({ item }) {
             <strong> {quantity}</strong>
           </span>
 
-          {product.weight && <span>{product.weight}</span>}
+          {weight && <span>{weight}</span>}
+
+          {sku && <span>SKU: {sku}</span>}
+
+          {discountPercent > 0 && (
+            <span style={{ color: '#16a34a', background: '#dcfce7' }}>
+              <FiCheck /> {discountPercent}% OFF
+            </span>
+          )}
         </div>
       </div>
 
-      {/* Price */}
-
+      {/* Price Breakdown */}
       <div className="order-item__price">
         <div className="order-item__unit">
-          <small>Unit</small>
-
-          <Price amount={unitPrice} />
+          <small>Unit Price</small>
+          <Price amount={sellingPrice} />
         </div>
 
         <div className="order-item__total">
-          <small>Total</small>
-
+          <small>Subtotal</small>
           <Price amount={total} />
         </div>
       </div>

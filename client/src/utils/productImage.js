@@ -8,30 +8,60 @@ const imageModules = import.meta.glob('/src/uploads/**/*.{webp,png,jpg,jpeg}', {
 const allUploadImages = Object.values(imageModules)
 
 /**
- * Returns a valid image URL for a given product item or product object.
- * Checks existing product.images, then matches keywords against upload filenames,
- * or deterministically picks an image based on product ID / name hash.
+ * Returns a valid image URL for a given product, order item, or direct URL string.
+ * Checks direct image properties (images, imageUrl, image, thumbnailUrl),
+ * then matches keywords against upload filenames,
+ * or deterministically picks an image based on item/product ID or name hash.
  */
-export function getProductImage(product) {
-  if (!product) return allUploadImages[0] || ''
+export function getProductImage(target) {
+  if (!target) return allUploadImages[0] || '/placeholder-product.png'
 
-  // 1. Direct image property checks
-  const existing =
-    (Array.isArray(product.images) && product.images[0]) || product.image || product.imageUrl
-
-  if (existing && typeof existing === 'string' && !existing.includes('placeholder')) {
-    // If it's a relative path or full URL, return it
-    if (existing.startsWith('/') || existing.startsWith('http')) {
-      return existing
+  // 1. If target is a direct image URL string
+  if (typeof target === 'string') {
+    if ((target.startsWith('http') || target.startsWith('/')) && !target.includes('placeholder')) {
+      return target
     }
   }
 
-  const nameStr = (product.name || '').toLowerCase()
-  const catStr = (
-    typeof product.category === 'object' ? product.category?.name || '' : product.category || ''
+  // 2. Direct property checks on object (Product or OrderItem snapshot)
+  if (typeof target === 'object') {
+    const existing =
+      (Array.isArray(target.images) && target.images[0]) ||
+      target.imageUrl ||
+      target.image ||
+      target.thumbnailUrl ||
+      (typeof target.product === 'object' &&
+        ((Array.isArray(target.product?.images) && target.product.images[0]) ||
+          target.product?.imageUrl ||
+          target.product?.image))
+
+    if (existing && typeof existing === 'string' && !existing.includes('placeholder')) {
+      if (existing.startsWith('/') || existing.startsWith('http')) {
+        return existing
+      }
+    }
+  }
+
+  const nameStr = (
+    target.name ||
+    target.productName ||
+    (typeof target.product === 'object' ? target.product?.name : '') ||
+    (typeof target === 'string' ? target : '')
   ).toLowerCase()
 
-  // 2. Keyword-based matching
+  const catStr = (
+    typeof target.category === 'object'
+      ? target.category?.name || ''
+      : target.category ||
+        (typeof target.product === 'object'
+          ? typeof target.product?.category === 'object'
+            ? target.product?.category?.name
+            : target.product?.category
+          : '') ||
+        ''
+  ).toLowerCase()
+
+  // 3. Keyword-based matching against local uploaded asset catalog
   for (const [path, url] of Object.entries(imageModules)) {
     const lowerPath = path.toLowerCase()
 
@@ -56,6 +86,9 @@ export function getProductImage(product) {
     if (nameStr.includes('tomato')) {
       if (lowerPath.includes('tomato')) return url
     }
+    if (nameStr.includes('potato')) {
+      if (lowerPath.includes('potato')) return url
+    }
     if (nameStr.includes('onion')) {
       if (lowerPath.includes('onion')) return url
     }
@@ -68,11 +101,14 @@ export function getProductImage(product) {
     if (nameStr.includes('bread')) {
       if (lowerPath.includes('bread')) return url
     }
+    if (nameStr.includes('corn flakes') || nameStr.includes('flakes')) {
+      if (lowerPath.includes('corn-flakes')) return url
+    }
     if (nameStr.includes('oats')) {
       if (lowerPath.includes('oats')) return url
     }
     if (nameStr.includes('chips') || nameStr.includes('lay')) {
-      if (lowerPath.includes('lay-s')) return url
+      if (lowerPath.includes('lay-s') || lowerPath.includes('doritos')) return url
     }
     if (nameStr.includes('chocolate') || nameStr.includes('cadbury')) {
       if (lowerPath.includes('cadbury')) return url
@@ -85,7 +121,7 @@ export function getProductImage(product) {
     }
   }
 
-  // 3. Category fallback matching
+  // 4. Category fallback matching
   const categoryMatches = allUploadImages.filter((url) => {
     const lower = url.toLowerCase()
     if (catStr.includes('drink') || catStr.includes('juice')) return lower.includes('drinks')
@@ -97,17 +133,21 @@ export function getProductImage(product) {
   })
 
   if (categoryMatches.length > 0) {
-    const hash = simpleHash(product._id || product.name || '0')
+    const identifier =
+      target._id || target.id || target.productId || target.sku || nameStr || '0'
+    const hash = simpleHash(String(identifier))
     return categoryMatches[hash % categoryMatches.length]
   }
 
-  // 4. Deterministic fallback across all uploaded images
+  // 5. Deterministic fallback across all uploaded images based on unique item identifier
   if (allUploadImages.length > 0) {
-    const hash = simpleHash(product._id || product.name || '0')
+    const identifier =
+      target._id || target.id || target.productId || target.sku || nameStr || '0'
+    const hash = simpleHash(String(identifier))
     return allUploadImages[hash % allUploadImages.length]
   }
 
-  return ''
+  return '/placeholder-product.png'
 }
 
 function simpleHash(str) {

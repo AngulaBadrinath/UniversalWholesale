@@ -151,15 +151,26 @@ export function OrderSuccessPage() {
         <aside className="order-summary-card">
           <h2>Order Summary</h2>
 
-          {order.items.map((item) => (
-            <div className="summary-item" key={item.product._id}>
-              <span>
-                {item.product.name} × {item.quantity}
-              </span>
+          {order.items.map((item, idx) => {
+            const itemName = item.name || item.product?.name || 'Product'
+            const itemPrice = Number(item.sellingPrice ?? item.price ?? item.product?.sellingPrice ?? 0)
+            const itemQty = Number(item.quantity ?? 1)
+            const itemKey =
+              item.sku ||
+              (typeof item.product === 'object' ? item.product?._id : item.product) ||
+              item._id ||
+              idx
 
-              <span>{formatCurrency(item.product.sellingPrice * item.quantity)}</span>
-            </div>
-          ))}
+            return (
+              <div className="summary-item" key={itemKey}>
+                <span>
+                  {itemName} × {itemQty}
+                </span>
+
+                <span>{formatCurrency(itemPrice * itemQty)}</span>
+              </div>
+            )
+          })}
 
           <div className="summary-row">
             <span>Subtotal</span>

@@ -1,10 +1,11 @@
 import { formatCurrency } from '../../ui/Price'
+import { getProductImage } from '../../../utils/productImage'
 
 export function OrderProductsTable({ order }) {
   return (
     <section className="admin-card">
       <div className="admin-card__header">
-        <h3>Products</h3>
+        <h3>Products ({order?.items?.length || 0})</h3>
       </div>
 
       <div className="admin-card__body">
@@ -21,31 +22,50 @@ export function OrderProductsTable({ order }) {
             </thead>
 
             <tbody>
-              {order.items.map((item) => (
-                <tr key={item.sku}>
-                  <td>
-                    <div className="admin-product-cell">
-                      <img src={item.image} alt={item.name} />
+              {order?.items?.map((item, idx) => {
+                const image = getProductImage(item)
+                const name = item.name || item.product?.name || 'Product'
+                const brand = item.brand || item.product?.brand || '—'
+                const weight = item.weight || item.packSize || item.unit || ''
+                const price = Number(item.sellingPrice ?? item.price ?? 0)
+                const qty = Number(item.quantity ?? 1)
+                const itemKey =
+                  item.sku ||
+                  (typeof item.product === 'object' ? item.product?._id : item.product) ||
+                  item._id ||
+                  idx
 
-                      <div>
-                        <strong>{item.name}</strong>
+                return (
+                  <tr key={itemKey}>
+                    <td>
+                      <div className="admin-product-cell">
+                        <img
+                          src={image}
+                          alt={name}
+                          onError={(e) => {
+                            e.currentTarget.src = '/placeholder-product.png'
+                          }}
+                        />
 
-                        <small>{item.weight}</small>
+                        <div>
+                          <strong>{name}</strong>
+                          {weight && <small>{weight}</small>}
+                        </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
 
-                  <td>{item.brand}</td>
+                    <td>{brand}</td>
 
-                  <td>{item.quantity}</td>
+                    <td>{qty}</td>
 
-                  <td>{formatCurrency(item.sellingPrice)}</td>
+                    <td>{formatCurrency(price)}</td>
 
-                  <td>
-                    <strong>{formatCurrency(item.sellingPrice * item.quantity)}</strong>
-                  </td>
-                </tr>
-              ))}
+                    <td>
+                      <strong>{formatCurrency(price * qty)}</strong>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

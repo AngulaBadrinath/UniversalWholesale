@@ -8,25 +8,36 @@ export function OrderSummaryCard({ order }) {
       </div>
 
       <div className="admin-card__body">
-        {order.items.map((item) => (
-          <div key={item.sku} className="summary-item">
-            <span>
-              {item.name} × {item.quantity}
-            </span>
+        {order?.items?.map((item, idx) => {
+          const name = item.name || item.product?.name || 'Product'
+          const qty = Number(item.quantity ?? 1)
+          const price = Number(item.sellingPrice ?? item.price ?? 0)
+          const itemKey =
+            item.sku ||
+            (typeof item.product === 'object' ? item.product?._id : item.product) ||
+            item._id ||
+            idx
 
-            <strong>{formatCurrency(item.quantity * item.sellingPrice)}</strong>
-          </div>
-        ))}
+          return (
+            <div key={itemKey} className="summary-item">
+              <span>
+                {name} × {qty}
+              </span>
+
+              <strong>{formatCurrency(qty * price)}</strong>
+            </div>
+          )
+        })}
 
         <hr />
 
         <div className="summary-item">
           <span>Subtotal</span>
 
-          <strong>{formatCurrency(order.subtotal)}</strong>
+          <strong>{formatCurrency(order?.subtotal || 0)}</strong>
         </div>
 
-        {order.discountAmount > 0 && (
+        {order?.discountAmount > 0 && (
           <div className="summary-item">
             <span>Discount</span>
 
@@ -37,13 +48,13 @@ export function OrderSummaryCard({ order }) {
         <div className="summary-item">
           <span>Delivery</span>
 
-          <strong>{formatCurrency(order.deliveryCharges)}</strong>
+          <strong>{formatCurrency(order?.deliveryCharges || 0)}</strong>
         </div>
 
         <div className="summary-item">
           <span>Tax</span>
 
-          <strong>{formatCurrency(order.tax)}</strong>
+          <strong>{formatCurrency(order?.tax || 0)}</strong>
         </div>
 
         <div
@@ -55,7 +66,7 @@ export function OrderSummaryCard({ order }) {
         >
           <span>Total</span>
 
-          <strong>{formatCurrency(order.grandTotal)}</strong>
+          <strong>{formatCurrency(order?.grandTotal ?? order?.total ?? 0)}</strong>
         </div>
       </div>
     </section>
