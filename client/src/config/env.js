@@ -18,7 +18,12 @@ const parsed = environmentSchema.parse(import.meta.env)
 let resolvedApiUrl = parsed.VITE_API_URL || parsed.VITE_API_BASE_URL
 
 if (!resolvedApiUrl) {
-  resolvedApiUrl = import.meta.env.DEV ? '/api' : 'http://localhost:5000/api'
+  if (import.meta.env.PROD) {
+    throw new Error(
+      '[PRODUCTION ERROR] Missing VITE_API_URL environment variable. Production builds must explicitly configure VITE_API_URL in Vercel.',
+    )
+  }
+  resolvedApiUrl = 'http://localhost:5000/api'
 }
 
 resolvedApiUrl = resolvedApiUrl.replace(/\/$/, '')
