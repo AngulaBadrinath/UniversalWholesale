@@ -1433,7 +1433,7 @@ async function seed() {
       category: categoryMap[p.category],
       description: `${p.name} by ${p.brand} — ${p.weight}. Fresh and high quality, delivered to your door.`,
       images: [
-        `https://placehold.co/400x400?text=${encodeURIComponent(p.name)}`,
+        `https://res.cloudinary.com/guamywwt/image/upload/products/prod_${p.sku.toLowerCase().replace(/[^a-z0-9]/g, '_')}.jpg`,
       ],
       discount: Math.round(((p.mrp - p.sellingPrice) / p.mrp) * 100),
       lowStockThreshold: 10,
