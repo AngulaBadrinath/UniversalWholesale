@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FiSliders } from 'react-icons/fi'
+import { FiSliders, FiX, FiCheck, FiRotateCcw, FiTag, FiDollarSign, FiLayers } from 'react-icons/fi'
 import { useProducts } from '../hooks/useProducts'
+import { useCategories } from '../hooks/useCategories'
 import { useCart } from '../hooks/useCart'
 import {
   ProductCard,
@@ -9,9 +10,9 @@ import {
   PageSkeleton,
   EmptyState,
   ErrorState,
-  Input,
   Button,
 } from '../components/ui'
+import '../styles/pages/products.css'
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
@@ -20,9 +21,16 @@ const SORT_OPTIONS = [
   { value: 'discount', label: 'Biggest discount' },
 ]
 
+const PRICE_PRESETS = [
+  { label: 'Under $50', min: '', max: '50' },
+  { label: '$50 – $100', min: '50', max: '100' },
+  { label: '$100 – $200', min: '100', max: '200' },
+  { label: '$200+', min: '200', max: '' },
+]
+
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [showFilters, setShowFilters] = useState(false)
+  const [showMobileDrawer, setShowMobileDrawer] = useState(false)
 
   const q = searchParams.get('q') || ''
   const category = searchParams.get('category') || ''
@@ -43,7 +51,17 @@ export function ProductsPage() {
   }, [q, category, sort, minPrice, maxPrice, inStock, page])
 
   const { data, isLoading, isError, refetch } = useProducts(params)
+  const { data: categories = [] } = useCategories()
   const { items, addItem, updateQuantity } = useCart()
+
+  // Calculate active filter count
+  const activeFilterCount = useMemo(() => {
+    let count = 0
+    if (category) count++
+    if (minPrice || maxPrice) count++
+    if (inStock === 'true') count++
+    return count
+  }, [category, minPrice, maxPrice, inStock])
 
   const handleFilterChange = (key, value) => {
     const next = new URLSearchParams(searchParams)
@@ -58,86 +76,205 @@ export function ProductsPage() {
     setSearchParams(next)
   }
 
-  const handlePageChange = (page) => {
+  const handlePricePreset = (presetMin, presetMax) => {
     const next = new URLSearchParams(searchParams)
-    next.set('page', String(page))
+    if (presetMin) next.set('minPrice', presetMin)
+    else next.delete('minPrice')
+
+    if (presetMax) next.set('maxPrice', presetMax)
+    else next.delete('maxPrice')
+
+    next.set('page', '1')
+    setSearchParams(next)
+  }
+
+  const handleClearAllFilters = () => {
+    const next = new URLSearchParams()
+    if (q) next.set('q', q)
+    if (sort && sort !== 'newest') next.set('sort', sort)
+    setSearchParams(next)
+  }
+
+  const handlePageChange = (newPage) => {
+    const next = new URLSearchParams(searchParams)
+    next.set('page', String(newPage))
     setSearchParams(next)
   }
 
   const cartQuantity = (productId) => {
-    const item = items.find((i) => i.product._id === productId)
+    const item = items.find((i) => (i.product._id || i.product.id) === productId)
     return item ? item.quantity : 0
   }
 
   const handleAddToCart = (product, qty) => {
+    const prodId = product._id || product.id
     if (qty === 0) {
-      updateQuantity(product._id, 0)
-    } else if (qty === 1 && cartQuantity(product._id) === 0) {
+      updateQuantity(prodId, 0)
+    } else if (qty === 1 && cartQuantity(prodId) === 0) {
       addItem(product, 1)
     } else {
-      updateQuantity(product._id, qty)
+      updateQuantity(prodId, qty)
     }
   }
 
-  return (
-    <div className="shell page-section">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">BROWSE & SHOP</p>
-          <h1>{q ? `Results for "${q}"` : category ? category : 'All products'}</h1>
-        </div>
-        <button
-          className="button button--soft"
-          type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          aria-expanded={showFilters}
-        >
-          <FiSliders aria-hidden="true" /> Filters
-        </button>
+  // Reusable Filter Content
+  const renderFilterControls = (isDrawer = false) => (
+    <div className="filter-card">
+      <div className="filter-card__header">
+        <h3 className="filter-card__title">
+          <FiSliders /> Filters
+        </h3>
+        {activeFilterCount > 0 && (
+          <button
+            type="button"
+            className="filter-card__clear-btn"
+            onClick={handleClearAllFilters}
+          >
+            Clear all ({activeFilterCount})
+          </button>
+        )}
       </div>
 
-      {showFilters && (
-        <div className="filters-panel" aria-label="Product filters">
-          <div className="filters-panel__grid">
-            <Input
-              label="Min price ($)"
-              name="minPrice"
-              type="number"
-              value={minPrice}
-              onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-              placeholder="e.g. 20"
-            />
-            <Input
-              label="Max price ($)"
-              name="maxPrice"
-              type="number"
-              value={maxPrice}
-              onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-              placeholder="e.g. 500"
-            />
-            <div className="field">
-              <label className="field__label" htmlFor="filter-stock">
-                Availability
-              </label>
-              <select
-                className="field__input"
-                id="filter-stock"
-                value={inStock}
-                onChange={(e) => handleFilterChange('inStock', e.target.value)}
+      {/* Categories */}
+      {categories && categories.length > 0 && (
+        <div className="filter-section">
+          <div className="filter-section__header">
+            <span>
+              <FiLayers style={{ marginRight: '6px' }} /> Category
+            </span>
+          </div>
+          <div className="filter-categories-list">
+            <button
+              type="button"
+              className={`filter-cat-item ${!category ? 'filter-cat-item--active' : ''}`}
+              onClick={() => {
+                handleFilterChange('category', '')
+                if (isDrawer) setShowMobileDrawer(false)
+              }}
+            >
+              <span>All Categories</span>
+              {!category && <FiCheck />}
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat._id || cat.name}
+                type="button"
+                className={`filter-cat-item ${
+                  category === cat.name || category === cat.slug ? 'filter-cat-item--active' : ''
+                }`}
+                onClick={() => {
+                  handleFilterChange('category', cat.name)
+                  if (isDrawer) setShowMobileDrawer(false)
+                }}
               >
-                <option value="">All</option>
-                <option value="true">In stock</option>
-              </select>
-            </div>
+                <span>
+                  {cat.icon && <span className="filter-cat-item__icon">{cat.icon}</span>}
+                  {cat.name}
+                </span>
+                {(category === cat.name || category === cat.slug) && <FiCheck />}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      <div className="sort-bar">
-        <label htmlFor="sort-by">Sort by</label>
+      {/* Price Range */}
+      <div className="filter-section">
+        <div className="filter-section__header">
+          <span>
+            <FiDollarSign style={{ marginRight: '4px' }} /> Price Range
+          </span>
+        </div>
+
+        <div className="filter-price-presets">
+          {PRICE_PRESETS.map((preset, idx) => {
+            const isActive = minPrice === preset.min && maxPrice === preset.max
+            return (
+              <button
+                key={idx}
+                type="button"
+                className={`filter-preset-pill ${isActive ? 'filter-preset-pill--active' : ''}`}
+                onClick={() => {
+                  handlePricePreset(preset.min, preset.max)
+                  if (isDrawer) setShowMobileDrawer(false)
+                }}
+              >
+                {preset.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="filter-price-inputs">
+          <div className="filter-price-input-group">
+            <label htmlFor={`min-price-${isDrawer ? 'm' : 'd'}`}>Min Price</label>
+            <div className="filter-price-input-wrapper">
+              <span>$</span>
+              <input
+                id={`min-price-${isDrawer ? 'm' : 'd'}`}
+                type="number"
+                min="0"
+                placeholder="0"
+                value={minPrice}
+                onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="filter-price-input-group">
+            <label htmlFor={`max-price-${isDrawer ? 'm' : 'd'}`}>Max Price</label>
+            <div className="filter-price-input-wrapper">
+              <span>$</span>
+              <input
+                id={`max-price-${isDrawer ? 'm' : 'd'}`}
+                type="number"
+                min="0"
+                placeholder="500"
+                value={maxPrice}
+                onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Availability */}
+      <div className="filter-section">
+        <div className="filter-section__header">
+          <span>
+            <FiTag style={{ marginRight: '6px' }} /> Availability
+          </span>
+        </div>
+        <div className="filter-segmented-control">
+          <button
+            type="button"
+            className={`filter-segment-btn ${!inStock ? 'filter-segment-btn--active' : ''}`}
+            onClick={() => {
+              handleFilterChange('inStock', '')
+              if (isDrawer) setShowMobileDrawer(false)
+            }}
+          >
+            All Items
+          </button>
+          <button
+            type="button"
+            className={`filter-segment-btn ${inStock === 'true' ? 'filter-segment-btn--active' : ''}`}
+            onClick={() => {
+              handleFilterChange('inStock', 'true')
+              if (isDrawer) setShowMobileDrawer(false)
+            }}
+          >
+            In Stock
+          </button>
+        </div>
+      </div>
+
+      {/* Sort Option (if inside sidebar) */}
+      <div className="filter-section">
+        <div className="filter-section__header">
+          <span>Sort Order</span>
+        </div>
         <select
-          id="sort-by"
-          className="field__input"
+          className="filter-select"
           value={sort}
           onChange={(e) => handleFilterChange('sort', e.target.value)}
         >
@@ -148,43 +285,177 @@ export function ProductsPage() {
           ))}
         </select>
       </div>
+    </div>
+  )
 
-      {isLoading && <PageSkeleton rows={4} />}
+  return (
+    <div className="shell products-page-container">
+      {/* Header Bar */}
+      <div className="products-topbar">
+        <div className="products-topbar__title-group">
+          <p className="eyebrow">BROWSE & SHOP</p>
+          <h1>{q ? `Results for "${q}"` : category ? category : 'All Products'}</h1>
+          {data?.pagination?.total !== undefined && (
+            <p className="products-topbar__count">
+              Showing {data.products?.length || 0} of {data.pagination.total} products
+            </p>
+          )}
+        </div>
 
-      {isError && <ErrorState title="We could not load products." onRetry={() => refetch()} />}
+        <div className="products-topbar__actions">
+          <button
+            type="button"
+            className="mobile-filter-btn"
+            onClick={() => setShowMobileDrawer(true)}
+            aria-label="Open filter options"
+          >
+            <FiSliders />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="mobile-filter-btn__badge">{activeFilterCount}</span>
+            )}
+          </button>
+        </div>
+      </div>
 
-      {!isLoading && !isError && data?.products?.length === 0 && (
-        <EmptyState
-          title="No products found"
-          description="We couldn't find any products matching your search criteria. Try clearing filters or exploring our full catalog."
-          action={
-            <Button className="button--primary" to="/products">
-              Browse All Products
-            </Button>
-          }
-        />
-      )}
+      {/* Main Two-Column Layout */}
+      <div className="products-layout">
+        {/* Desktop Filter Sidebar */}
+        <aside className="filter-sidebar-desktop" aria-label="Product filters sidebar">
+          {renderFilterControls(false)}
+        </aside>
 
-      {!isLoading && !isError && data?.products?.length > 0 && (
-        <>
-          <div className="product-grid">
-            {data.products.map((product) => (
-              <ProductCard
-                key={product._id}
-                product={product}
-                onAddToCart={handleAddToCart}
-                quantity={cartQuantity(product._id)}
-              />
-            ))}
-          </div>
-          {data.pagination?.pages > 1 && (
-            <Pagination
-              page={data.pagination.page}
-              totalPages={data.pagination.pages}
-              onChange={handlePageChange}
+        {/* Products Main Column */}
+        <main className="products-main-content">
+          {/* Active Filter Chips */}
+          {(activeFilterCount > 0 || q) && (
+            <div className="active-filters-bar">
+              {q && (
+                <span className="active-filter-pill">
+                  Search: "{q}"
+                  <button type="button" onClick={() => handleFilterChange('q', '')}>
+                    <FiX />
+                  </button>
+                </span>
+              )}
+              {category && (
+                <span className="active-filter-pill">
+                  Category: {category}
+                  <button type="button" onClick={() => handleFilterChange('category', '')}>
+                    <FiX />
+                  </button>
+                </span>
+              )}
+              {(minPrice || maxPrice) && (
+                <span className="active-filter-pill">
+                  Price: ${minPrice || '0'} – ${maxPrice || 'Any'}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleFilterChange('minPrice', '')
+                      handleFilterChange('maxPrice', '')
+                    }}
+                  >
+                    <FiX />
+                  </button>
+                </span>
+              )}
+              {inStock === 'true' && (
+                <span className="active-filter-pill">
+                  In Stock Only
+                  <button type="button" onClick={() => handleFilterChange('inStock', '')}>
+                    <FiX />
+                  </button>
+                </span>
+              )}
+              <button
+                type="button"
+                className="filter-card__clear-btn"
+                onClick={handleClearAllFilters}
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
+          {isLoading && <PageSkeleton rows={4} />}
+
+          {isError && <ErrorState title="We could not load products." onRetry={() => refetch()} />}
+
+          {!isLoading && !isError && data?.products?.length === 0 && (
+            <EmptyState
+              title="No products found"
+              description="We couldn't find any products matching your selected filter criteria. Try clearing filters or exploring our full catalog."
+              action={
+                <Button className="button--primary" onClick={handleClearAllFilters}>
+                  Clear Filters & Browse All
+                </Button>
+              }
             />
           )}
-        </>
+
+          {!isLoading && !isError && data?.products?.length > 0 && (
+            <>
+              <div className="product-grid">
+                {data.products.map((product) => (
+                  <ProductCard
+                    key={product._id}
+                    product={product}
+                    onAddToCart={handleAddToCart}
+                    quantity={cartQuantity(product._id)}
+                  />
+                ))}
+              </div>
+              {data.pagination?.pages > 1 && (
+                <Pagination
+                  page={data.pagination.page}
+                  totalPages={data.pagination.pages}
+                  onChange={handlePageChange}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Slide-Over Drawer */}
+      {showMobileDrawer && (
+        <div className="filters-drawer-overlay" onClick={() => setShowMobileDrawer(false)}>
+          <div className="filters-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="filters-drawer__header">
+              <h2>
+                <FiSliders /> Filters
+              </h2>
+              <button
+                type="button"
+                className="filters-drawer__close"
+                onClick={() => setShowMobileDrawer(false)}
+                aria-label="Close filters"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className="filters-drawer__body">{renderFilterControls(true)}</div>
+
+            <div className="filters-drawer__footer">
+              <button
+                type="button"
+                className="button button--soft"
+                onClick={handleClearAllFilters}
+              >
+                <FiRotateCcw /> Reset
+              </button>
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => setShowMobileDrawer(false)}
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
