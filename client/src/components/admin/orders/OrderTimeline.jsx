@@ -20,7 +20,7 @@ export function OrderTimeline({ status, history = [], notes }) {
       : []
 
   return (
-    <section className="admin-card">
+    <section className="admin-card admin-card--timeline">
       <div className="admin-card__header">
         <h3>Order Timeline</h3>
       </div>

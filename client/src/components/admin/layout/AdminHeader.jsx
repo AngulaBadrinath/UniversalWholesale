@@ -41,7 +41,7 @@ function relativeTime(dateString) {
   return days === 1 ? 'yesterday' : `${days} days ago`
 }
 
-export function AdminHeader({ onMenuToggle }) {
+export function AdminHeader({ sidebarOpen, onMenuToggle }) {
   const location = useLocation()
 
   const admin = useAdminAuthStore((state) => state.admin)
@@ -141,7 +141,13 @@ export function AdminHeader({ onMenuToggle }) {
   return (
     <header className="admin-header">
       <div className="admin-header__left">
-        <button type="button" className="admin-header__menu" onClick={onMenuToggle}>
+        <button
+          type="button"
+          className="admin-header__menu"
+          onClick={onMenuToggle}
+          aria-label="Toggle navigation menu"
+          aria-expanded={sidebarOpen}
+        >
           <FiMenu />
         </button>
 

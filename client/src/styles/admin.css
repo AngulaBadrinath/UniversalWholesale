@@ -14,7 +14,7 @@
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
-  z-index: var(--z-modal-backdrop);
+  z-index: 1040;
   display: none;
 }
 
@@ -24,7 +24,7 @@
   inset: 0 auto 0 0;
   width: var(--sidebar-width);
   height: 100vh;
-  z-index: 200;
+  z-index: 1050;
   background: var(--surface);
   border-right: 1px solid var(--border);
   transition:
@@ -1488,50 +1488,224 @@ I think bah, results it residing some most stack and mera share convention rainy
 }
 
 /* ==========================================
-   PRINT
+   PRINT — Compact Admin Order Invoice
    ========================================== */
 
 @media print {
-  body {
-    background: #fff;
+  @page {
+    size: A4;
+    margin: 8mm 10mm;
   }
 
+  body {
+    background: #fff !important;
+    color: #0f172a !important;
+    font-size: 9.5pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide screen-only and non-invoice UI */
   .admin-sidebar,
   .admin-header,
   .admin-breadcrumb,
   .admin-actions,
-  button {
+  .admin-card--timeline,
+  .order-timeline-admin,
+  .admin-timeline-history,
+  .admin-timeline-notes,
+  .admin-layout__overlay,
+  button,
+  .button,
+  a.button,
+  .summary-item--product {
     display: none !important;
   }
 
+  /* Reset layout containers for printing */
   .admin-layout {
-    height: auto;
-    overflow: visible;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    display: block !important;
   }
 
   .admin-layout__main {
-    margin-left: 0;
-    height: auto;
+    margin-left: 0 !important;
+    height: auto !important;
+    display: block !important;
   }
 
   .admin-layout__body {
-    overflow: visible;
-    padding: 0;
+    overflow: visible !important;
+    padding: 0 !important;
   }
 
   .admin-layout__content {
-    padding: 0;
-    margin: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
   }
 
-  .admin-card {
-    border: none;
-    box-shadow: none;
-    margin-bottom: 18px;
+  .admin-page {
+    padding: 0 !important;
   }
 
+  /* Hide vertical spacing divs */
+  div[style*="height"] {
+    display: none !important;
+  }
+
+  /* Header invoice branding */
   .admin-page-header {
-    margin-bottom: 24px;
+    margin-bottom: 10px !important;
+    padding-bottom: 6px !important;
+    border-bottom: 2px solid #0f172a !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+  }
+
+  .admin-page-header h1 {
+    font-size: 16pt !important;
+    margin: 0 0 2px 0 !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+
+  .admin-page-header p {
+    font-size: 9pt !important;
+    margin: 0 !important;
+    color: #475569 !important;
+  }
+
+  /* Layout for customer/address & products */
+  .admin-order-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .admin-order-layout > div:first-child {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  .admin-order-right {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  /* Compact Card styling */
+  .admin-card {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
+    background: #fff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .admin-card__header {
+    padding: 4px 8px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+
+  .admin-card__header h3 {
+    font-size: 9.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.03em !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+  }
+
+  .admin-card__body {
+    padding: 6px 8px !important;
+    font-size: 9pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .admin-card__body p {
+    margin: 1px 0 !important;
+    font-size: 9pt !important;
+  }
+
+  .admin-card hr {
+    margin: 4px 0 !important;
+  }
+
+  /* Compact Product Table */
+  .admin-table-wrapper {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    overflow: visible !important;
+  }
+
+  .admin-table {
+    width: 100% !important;
+    font-size: 8.5pt !important;
+    border-collapse: collapse !important;
+  }
+
+  .admin-table thead th {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    padding: 3px 6px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    text-transform: uppercase !important;
+  }
+
+  .admin-table tbody td {
+    padding: 3px 6px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    font-size: 8.5pt !important;
+    vertical-align: middle !important;
+  }
+
+  .admin-table tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .admin-product-cell {
+    gap: 6px !important;
+  }
+
+  .admin-product-cell img {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 4px !important;
+    object-fit: cover !important;
+  }
+
+  .admin-product-cell strong {
+    font-size: 8.5pt !important;
+    margin-bottom: 1px !important;
+  }
+
+  .admin-product-cell small {
+    font-size: 7.5pt !important;
+  }
+
+  /* Compact Order Summary */
+  .summary-item {
+    margin: 2px 0 !important;
+    font-size: 9pt !important;
+  }
+
+  .summary-item--total {
+    font-size: 10.5pt !important;
+    font-weight: 700 !important;
+    padding-top: 4px !important;
+    border-top: 1.5px solid #0f172a !important;
+    margin-top: 4px !important;
   }
 }
 
@@ -1846,28 +2020,38 @@ I think bah, results it residing some most stack and mera share convention rainy
    RESPONSIVE
    ========================================================== */
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
   .admin-layout__sidebar {
     transform: translateX(-100%);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    width: 280px;
+    max-width: 85vw;
+    z-index: 1050;
   }
 
   .admin-layout__sidebar--open {
-    transform: translateX(0);
+    transform: translateX(0) !important;
   }
 
   .admin-layout__overlay {
     display: block;
+    z-index: 1040;
   }
 
   .admin-layout__main {
-    margin-left: 0;
+    margin-left: 0 !important;
+    width: 100%;
+    min-width: 0;
   }
 
   .admin-header__menu {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
 
   .admin-header__center {
@@ -2122,36 +2306,7 @@ I think bah, results it residing some most stack and mera share convention rainy
   font-weight: 600;
 }
 
-/* ==========================================================
-   MOBILE & RESPONSIVE BREAKPOINTS FOR ADMIN
-   ========================================================== */
 
-@media (max-width: 1024px) {
-  .admin-layout__main {
-    margin-left: 0 !important;
-  }
-
-  .admin-layout__sidebar {
-    transform: translateX(-100%);
-  }
-
-  .admin-layout--sidebar-open .admin-layout__sidebar {
-    transform: translateX(0);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  }
-
-  .admin-layout--sidebar-open .admin-layout__overlay {
-    display: block !important;
-  }
-
-  .admin-layout__body {
-    padding: 16px;
-  }
-
-  .admin-dashboard__stats {
-    grid-template-columns: repeat(2, 1fr) !important;
-  }
-}
 
 @media (max-width: 640px) {
   .admin-dashboard__stats {

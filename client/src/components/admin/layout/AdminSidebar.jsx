@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { FiLogOut } from 'react-icons/fi'
 
 import { BrandMark } from '../../ui/BrandMark'
@@ -8,8 +8,6 @@ import { useAdminAuthStore } from '../../../admin/stores/useAdminAuthStore'
 export function AdminSidebar({ closeSidebar }) {
   const logout = useAdminAuthStore((state) => state.logout)
   const admin = useAdminAuthStore((state) => state.admin)
-
-  const location = useLocation()
 
   async function handleLogout() {
     try {

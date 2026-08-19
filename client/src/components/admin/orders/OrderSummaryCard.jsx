@@ -19,7 +19,7 @@ export function OrderSummaryCard({ order }) {
             idx
 
           return (
-            <div key={itemKey} className="summary-item">
+            <div key={itemKey} className="summary-item summary-item--product">
               <span>
                 {name} × {qty}
               </span>
@@ -52,7 +52,7 @@ export function OrderSummaryCard({ order }) {
         </div>
 
         <div
-          className="summary-item"
+          className="summary-item summary-item--total"
           style={{
             fontWeight: 700,
             fontSize: '1.05rem',
