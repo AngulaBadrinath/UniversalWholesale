@@ -9,6 +9,7 @@ import { config } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateCryptoToken, hashCryptoToken } from "../utils/tokens.js";
+import { uploadCategoryIcon } from "../services/cloudinary.service.js";
 
 // ─── Dashboard ───────────────────────────────────────────────
 export const getDashboard = asyncHandler(async (req, res) => {
@@ -224,24 +225,61 @@ export const deleteProduct = asyncHandler(async (req, res) => {
 
 // ─── Category CRUD ───────────────────────────────────────────
 export const getAdminCategories = asyncHandler(async (req, res) => {
-  const categories = await Category.find().sort({ order: 1, name: 1 });
+  const categories = await Category.find().sort({ sortOrder: 1, order: 1, name: 1 });
   res.json({ success: true, data: { categories } });
 });
 
 export const createCategory = asyncHandler(async (req, res) => {
-  const category = await Category.create(req.body);
+  const data = { ...req.body };
+  if (data.sortOrder && !data.order) data.order = data.sortOrder;
+  if (data.order && !data.sortOrder) data.sortOrder = data.order;
+  if (data.isGlobal === undefined) data.isGlobal = true;
+
+  if (data.iconUrl && (data.iconUrl.startsWith('data:') || data.iconUrl.startsWith('blob:'))) {
+    const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    data.iconUrl = await uploadCategoryIcon(data.iconUrl, slug);
+  }
+
+  const category = await Category.create(data);
   res.status(201).json({ success: true, data: { category } });
 });
 
 export const updateCategory = asyncHandler(async (req, res) => {
-  const category = await Category.findByIdAndUpdate(req.params.id, req.body, {
+  const data = { ...req.body };
+  if (data.sortOrder !== undefined && data.order === undefined) data.order = data.sortOrder;
+  if (data.order !== undefined && data.sortOrder === undefined) data.sortOrder = data.order;
+
+  const existing = await Category.findById(req.params.id);
+  if (!existing) {
+    throw new AppError("Category not found", 404);
+  }
+
+  if (data.iconUrl && (data.iconUrl.startsWith('data:') || data.iconUrl.startsWith('blob:'))) {
+    data.iconUrl = await uploadCategoryIcon(data.iconUrl, existing.slug);
+  }
+
+  const category = await Category.findByIdAndUpdate(req.params.id, data, {
     new: true,
     runValidators: true,
   });
+
+  res.json({ success: true, data: { category } });
+});
+
+export const toggleCategoryStatus = asyncHandler(async (req, res) => {
+  const category = await Category.findById(req.params.id);
   if (!category) {
     throw new AppError("Category not found", 404);
   }
-  res.json({ success: true, data: { category } });
+
+  category.isActive = !category.isActive;
+  await category.save();
+
+  res.json({
+    success: true,
+    data: { category },
+    message: `Category ${category.isActive ? 'reactivated' : 'deactivated'} successfully`,
+  });
 });
 
 export const deleteCategory = asyncHandler(async (req, res) => {

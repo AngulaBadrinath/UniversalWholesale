@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PageSkeleton, ErrorState, EmptyState, Button } from '../components/ui'
 import { useCategories } from '../hooks/useCategories'
+import { getCategoryIconData, getCategoryFallbackIcon } from '../utils/categoryIcons'
 
 export function CategoriesPage() {
   const { data, isLoading, isError, refetch } = useCategories()
@@ -29,23 +30,42 @@ export function CategoriesPage() {
         />
       ) : (
         <div className="category-grid">
-          {data.map((category) => (
-            <Link
-              to={`/products?category=${category.slug}`}
-              className="category-card"
-              key={category.slug || category.name}
-            >
-              <span className="category-card__icon" aria-hidden="true">
-                {category.icon || '🛒'}
-              </span>
-              <strong>{category.name}</strong>
-              <span className="category-card__count">
-                {category.count ? `${category.count} products` : 'Shop now →'}
-              </span>
-            </Link>
-          ))}
+          {data.map((category) => {
+            const iconData = getCategoryIconData(category)
+            const fallbackIcon = getCategoryFallbackIcon(category.slug || category.name)
+
+            return (
+              <Link
+                to={`/products?category=${category.slug}`}
+                className="category-card"
+                key={category.slug || category.name}
+              >
+                <span className="category-card__icon" aria-hidden="true">
+                  {iconData.type === 'image' ? (
+                    <img
+                      src={iconData.src}
+                      alt={category.name}
+                      style={{ width: '32px', height: '32px', objectFit: 'contain', borderRadius: '4px' }}
+                      onError={(e) => {
+                        e.target.style.display = 'none'
+                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'inline-block'
+                      }}
+                    />
+                  ) : null}
+                  <span style={{ display: iconData.type === 'image' ? 'none' : 'inline-block' }}>
+                    {iconData.src || fallbackIcon}
+                  </span>
+                </span>
+                <strong>{category.name}</strong>
+                <span className="category-card__count">
+                  {category.count ? `${category.count} products` : 'Shop now →'}
+                </span>
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>
   )
 }
+

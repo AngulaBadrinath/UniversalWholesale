@@ -4,6 +4,7 @@ import { FiSliders, FiX, FiCheck, FiRotateCcw, FiTag, FiDollarSign, FiLayers } f
 import { useProducts } from '../hooks/useProducts'
 import { useCategories } from '../hooks/useCategories'
 import { useCart } from '../hooks/useCart'
+import { getCategoryIconData, getCategoryFallbackIcon } from '../utils/categoryIcons'
 import {
   ProductCard,
   Pagination,
@@ -155,25 +156,42 @@ export function ProductsPage() {
               <span>All Categories</span>
               {!category && <FiCheck />}
             </button>
-            {categories.map((cat) => (
-              <button
-                key={cat._id || cat.name}
-                type="button"
-                className={`filter-cat-item ${
-                  category === cat.name || category === cat.slug ? 'filter-cat-item--active' : ''
-                }`}
-                onClick={() => {
-                  handleFilterChange('category', cat.name)
-                  if (isDrawer) setShowMobileDrawer(false)
-                }}
-              >
-                <span>
-                  {cat.icon && <span className="filter-cat-item__icon">{cat.icon}</span>}
-                  {cat.name}
-                </span>
-                {(category === cat.name || category === cat.slug) && <FiCheck />}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const iconData = getCategoryIconData(cat)
+              const fallbackIcon = getCategoryFallbackIcon(cat.slug || cat.name)
+              const isSelected = category === cat.name || category === cat.slug
+
+              return (
+                <button
+                  key={cat._id || cat.name}
+                  type="button"
+                  className={`filter-cat-item ${isSelected ? 'filter-cat-item--active' : ''}`}
+                  onClick={() => {
+                    handleFilterChange('category', cat.name)
+                    if (isDrawer) setShowMobileDrawer(false)
+                  }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {iconData.type === 'image' ? (
+                      <img
+                        src={iconData.src}
+                        alt=""
+                        style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+                        onError={(e) => {
+                          e.target.style.display = 'none'
+                          if (e.target.nextSibling) e.target.nextSibling.style.display = 'inline'
+                        }}
+                      />
+                    ) : null}
+                    <span style={{ display: iconData.type === 'image' ? 'none' : 'inline' }}>
+                      {iconData.src || fallbackIcon}
+                    </span>
+                    <span>{cat.name}</span>
+                  </span>
+                  {isSelected && <FiCheck />}
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

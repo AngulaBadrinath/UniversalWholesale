@@ -1,8 +1,7 @@
 import { EmptyState } from '../../ui'
-
 import { CategoryRow } from './CategoryRow'
 
-export function CategoryTable({ categories, onEdit, onDelete }) {
+export function CategoryTable({ categories, onEdit, onDelete, onToggle }) {
   if (categories.length === 0) {
     return (
       <EmptyState
@@ -11,16 +10,18 @@ export function CategoryTable({ categories, onEdit, onDelete }) {
       />
     )
   }
-  
+
   return (
     <div className="admin-table-wrapper">
       <table className="admin-table">
         <thead>
           <tr>
-            <th>Name</th>
+            <th style={{ width: '60px', textAlign: 'center' }}>Icon</th>
+            <th>Name & Slug</th>
+            <th style={{ width: '100px', textAlign: 'center' }}>Sort Order</th>
             <th>Description</th>
             <th>Status</th>
-            <th>Actions</th>
+            <th style={{ width: '120px', textAlign: 'right' }}>Actions</th>
           </tr>
         </thead>
 
@@ -31,6 +32,7 @@ export function CategoryTable({ categories, onEdit, onDelete }) {
               category={category}
               onEdit={onEdit}
               onDelete={onDelete}
+              onToggle={onToggle}
             />
           ))}
         </tbody>

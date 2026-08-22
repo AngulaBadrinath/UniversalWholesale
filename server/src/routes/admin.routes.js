@@ -9,6 +9,7 @@ import {
   createCategory,
   updateCategory,
   deleteCategory,
+  toggleCategoryStatus,
   getAdminOrders,
   getAdminOrderById,
   updateOrderStatus,
@@ -56,6 +57,7 @@ router.put(
   validate(categorySchema.partial()),
   updateCategory,
 );
+router.put("/categories/:id/toggle", toggleCategoryStatus);
 router.delete("/categories/:id", deleteCategory);
 
 // Orders

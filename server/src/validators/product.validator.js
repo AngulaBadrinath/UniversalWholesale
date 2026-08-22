@@ -34,9 +34,14 @@ export const productQuerySchema = z.object({
 
 export const categorySchema = z.object({
   name: z.string().min(2).max(60),
+  slug: z.string().optional(),
   description: z.string().max(500).optional().default(""),
   image: z.string().optional().default(""),
-  icon: z.string().optional().default("🥬"),
+  icon: z.string().optional().default("📦"),
+  iconUrl: z.string().optional().default(""),
   tone: z.string().optional().default("lime"),
   order: z.number().int().min(0).optional().default(0),
+  sortOrder: z.number().int().min(0).optional().default(0),
+  isActive: z.boolean().optional().default(true),
+  isGlobal: z.boolean().optional().default(true),
 });

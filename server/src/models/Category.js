@@ -25,7 +25,11 @@ const categorySchema = new mongoose.Schema(
     },
     icon: {
       type: String,
-      default: '🥬',
+      default: '📦',
+    },
+    iconUrl: {
+      type: String,
+      default: '',
     },
     tone: {
       type: String,
@@ -39,6 +43,14 @@ const categorySchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    sortOrder: {
+      type: Number,
+      default: 0,
+    },
+    isGlobal: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true },
 )
@@ -46,6 +58,11 @@ const categorySchema = new mongoose.Schema(
 categorySchema.pre('save', function (next) {
   if (!this.slug) {
     this.slug = this.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  }
+  if (this.sortOrder && !this.order) {
+    this.order = this.sortOrder
+  } else if (this.order && !this.sortOrder) {
+    this.sortOrder = this.order
   }
   next()
 })

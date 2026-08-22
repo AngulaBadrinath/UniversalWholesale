@@ -27,6 +27,7 @@ export function AdminCategoriesPage() {
     closeDelete,
     confirmDelete,
     saveCategory,
+    toggleCategoryStatus,
   } = useAdminCategories()
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function AdminCategoriesPage() {
           categories={categories}
           onEdit={openEdit}
           onDelete={openDelete}
+          onToggle={toggleCategoryStatus}
         />
       </div>
 

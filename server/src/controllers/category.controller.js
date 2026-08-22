@@ -3,7 +3,7 @@ import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
 export const getCategories = asyncHandler(async (req, res) => {
-  const categories = await Category.find({ isActive: true }).sort({ order: 1, name: 1 })
+  const categories = await Category.find({ isActive: true }).sort({ sortOrder: 1, order: 1, name: 1 })
   res.json({ success: true, data: { categories } })
 })
 

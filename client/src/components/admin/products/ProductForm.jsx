@@ -120,7 +120,7 @@ export function ProductForm({ product, onSubmit, onCancel }) {
 
                 {categories.map((category) => (
                   <option key={category._id} value={category._id}>
-                    {category.name}
+                    {category.name}{category.isActive === false ? ' (Inactive)' : ''}
                   </option>
                 ))}
               </select>

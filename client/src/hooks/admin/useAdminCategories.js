@@ -1,7 +1,9 @@
 import { useMemo, useState, useCallback } from 'react'
 import toast from 'react-hot-toast'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { adminApi } from '../../services/api/admin.api'
+import { productKeys } from '../useProducts'
 
 export function useAdminCategories() {
   const [categories, setCategories] = useState([])
@@ -10,6 +12,7 @@ export function useAdminCategories() {
   const [modalOpen, setModalOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState(null)
+  const queryClient = useQueryClient()
 
   const loadCategories = useCallback(async () => {
     setLoading(true)
@@ -70,12 +73,38 @@ export function useAdminCategories() {
         await adminApi.categories.create(data)
       }
 
+      // Invalidate customer & admin category and product caches
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-categories'] })
+      queryClient.invalidateQueries({ queryKey: productKeys.all })
+
       await loadCategories()
 
       closeModal()
       toast.success(selectedCategory ? 'Updated' : 'Created')
     } catch (err) {
       toast.error(err?.message || 'Failed to save category')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function toggleCategoryStatus(category) {
+    if (!category) return
+    setLoading(true)
+
+    try {
+      const res = await adminApi.categories.toggleStatus(category._id)
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-categories'] })
+      queryClient.invalidateQueries({ queryKey: productKeys.all })
+
+      await loadCategories()
+      toast.success(
+        res.data?.message || (category.isActive ? 'Category deactivated' : 'Category reactivated'),
+      )
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update category status')
     } finally {
       setLoading(false)
     }
@@ -98,10 +127,13 @@ export function useAdminCategories() {
 
     try {
       await adminApi.categories.delete(selectedCategory._id)
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-categories'] })
+      queryClient.invalidateQueries({ queryKey: productKeys.all })
 
       await loadCategories()
 
-      toast.success('Category deleted')
+      toast.success('Category deactivated')
 
       closeDelete()
     } catch (err) {
@@ -127,5 +159,7 @@ export function useAdminCategories() {
     closeDelete,
     confirmDelete,
     saveCategory,
+    toggleCategoryStatus,
   }
 }
+

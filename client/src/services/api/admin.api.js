@@ -12,6 +12,7 @@ export const adminApi = {
     list: (params) => apiClient.get('/admin/categories', { params }),
     create: (payload) => apiClient.post('/admin/categories', payload),
     update: (id, payload) => apiClient.put(`/admin/categories/${id}`, payload),
+    toggleStatus: (id) => apiClient.put(`/admin/categories/${id}/toggle`),
     delete: (id) => apiClient.delete(`/admin/categories/${id}`),
   },
   orders: {
