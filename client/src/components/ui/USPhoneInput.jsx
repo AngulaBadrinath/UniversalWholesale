@@ -1,5 +1,5 @@
 import { forwardRef, useState, useEffect } from 'react'
-import { formatUsPhoneInput, toE164, cleanUsPhoneDigits } from '../../utils/phone'
+import { formatUsPhoneInput, cleanUsPhoneDigits } from '../../utils/phone'
 import '../../styles/components/us-phone-input.css'
 
 export const USPhoneInput = forwardRef(function USPhoneInput(
@@ -19,21 +19,22 @@ export const USPhoneInput = forwardRef(function USPhoneInput(
   },
   ref,
 ) {
-  const [displayValue, setDisplayValue] = useState(() => formatUsPhoneInput(value))
+  const [displayValue, setDisplayValue] = useState(() => formatUsPhoneInput(cleanUsPhoneDigits(value)))
 
   useEffect(() => {
-    setDisplayValue(formatUsPhoneInput(value))
+    const digits = cleanUsPhoneDigits(value)
+    setDisplayValue(formatUsPhoneInput(digits))
   }, [value])
 
   const handleChange = (e) => {
     const rawVal = e.target.value
-    const formatted = formatUsPhoneInput(rawVal)
+    const digits = cleanUsPhoneDigits(rawVal)
+    const formatted = formatUsPhoneInput(digits)
     setDisplayValue(formatted)
 
     if (onChange) {
-      const e164Val = toE164(rawVal)
-      // Pass a synthetic event or string depending on consumer
-      e.target.value = e164Val
+      const canonicalVal = digits ? `+1${digits}` : ''
+      e.target.value = canonicalVal
       e.target.name = name
       onChange(e)
     }

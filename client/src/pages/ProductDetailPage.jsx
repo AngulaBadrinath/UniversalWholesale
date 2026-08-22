@@ -82,6 +82,9 @@ export function ProductDetailPage() {
             <img
               src={product.images?.[activeImage] || getProductImage(product)}
               alt={product.name}
+              onError={(e) => {
+                e.currentTarget.src = '/placeholder-product.svg'
+              }}
             />
           </div>
 
@@ -96,7 +99,13 @@ export function ProductDetailPage() {
                   }`}
                   onClick={() => setActiveImage(index)}
                 >
-                  <img src={image} alt="" />
+                  <img
+                    src={image}
+                    alt=""
+                    onError={(e) => {
+                      e.currentTarget.src = '/placeholder-product.svg'
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -117,10 +126,6 @@ export function ProductDetailPage() {
 
             <span>
               <strong>Pack:</strong> {product.weight}
-            </span>
-
-            <span>
-              <strong>SKU:</strong> {product.sku || product._id}
             </span>
           </div>
 

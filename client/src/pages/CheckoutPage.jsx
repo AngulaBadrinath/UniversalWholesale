@@ -6,8 +6,8 @@ import { useCreateOrder } from '../hooks/useOrders'
 import { useAuthStore } from '../stores/useAuthStore'
 import { Button, Input, EmptyState, USPhoneInput } from '../components/ui'
 import { formatCurrency } from '@/utils/formatCurrency'
-import { isValidUsPhone } from '../utils/phone'
-import { isValidUsZip } from '../utils/zip'
+import { isValidUsPhone, toE164 } from '../utils/phone'
+import { isValidUsZip, cleanUsZip } from '../utils/zip'
 import { Modal } from '../components/ui/Modal'
 import toast from 'react-hot-toast'
 import { motion } from 'framer-motion'
@@ -235,19 +235,22 @@ export function CheckoutPage() {
     setShowModal(true)
     setErrors({})
 
+    const canonicalPhone = toE164(form.phone)
+    const canonicalZip = cleanUsZip(form.pincode)
+
     const shippingAddress = {
-      businessName: form.businessName,
-      ownerName: form.ownerName,
-      phone: form.phone,
-      email: form.email,
-      line1: form.line1,
-      line2: form.line2,
-      city: form.city,
-      state: form.state,
-      pincode: form.pincode,
-      country: form.country,
-      deliveryNotes: form.deliveryNotes,
-      currentLocation: form.currentLocation,
+      businessName: form.businessName.trim(),
+      ownerName: form.ownerName.trim(),
+      phone: canonicalPhone,
+      email: form.email.trim(),
+      line1: form.line1.trim(),
+      line2: (form.line2 || '').trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      pincode: canonicalZip,
+      country: (form.country || 'United States').trim(),
+      deliveryNotes: (form.deliveryNotes || '').trim(),
+      currentLocation: form.currentLocation || '',
     }
 
     try {
@@ -286,7 +289,7 @@ export function CheckoutPage() {
 
               businessName: form.businessName,
               ownerName: form.ownerName,
-              phone: form.phone,
+              phone: canonicalPhone,
 
               address: {
                 line1: form.line1,
@@ -294,7 +297,7 @@ export function CheckoutPage() {
                 city: form.city,
                 state: form.state,
                 country: form.country,
-                pincode: form.pincode,
+                pincode: canonicalZip,
               },
 
               items,

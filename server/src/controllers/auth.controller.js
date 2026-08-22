@@ -5,11 +5,18 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 import { generateAccessToken, generateRefreshToken, generateCryptoToken, hashCryptoToken } from '../utils/tokens.js'
 import { config } from '../config/env.js'
 import { NotificationService } from '../services/notification.service.js'
+import { toE164 } from '../utils/phone.js'
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, phone, password, provider } = req.body
+  const canonicalPhone = phone ? toE164(phone) : ''
 
-  const existing = await User.findOne({ $or: [{ email }, { phone }] })
+  const lookupConditions = [{ email }]
+  if (canonicalPhone) {
+    lookupConditions.push({ phone: canonicalPhone })
+  }
+
+  const existing = await User.findOne({ $or: lookupConditions })
   if (existing) {
     throw new AppError('User with this email or phone already exists', 400)
   }
@@ -19,7 +26,7 @@ export const register = asyncHandler(async (req, res) => {
   const user = await User.create({
     name,
     email,
-    phone,
+    phone: canonicalPhone,
     password,
     role: ROLES.CUSTOMER,
     provider: userProvider,

@@ -1,10 +1,10 @@
 import { FiEdit, FiPrinter, FiMail, FiMessageCircle } from 'react-icons/fi'
 
 import { Button } from '../../ui'
+import { toWhatsAppNumber } from '../../../utils/phone'
 
 export function OrderActions({ onStatus, onPrint, order }) {
-  let phone = (order?.shippingAddress?.phone || '').replace(/\D/g, '')
-  if (phone.length === 10) phone = `1${phone}`
+  const waPhone = toWhatsAppNumber(order?.shippingAddress?.phone)
 
   const email = order?.shippingAddress?.email
 
@@ -20,10 +20,12 @@ export function OrderActions({ onStatus, onPrint, order }) {
         Print Invoice
       </Button>
 
-      <Button className="button--soft" as="a" href={`https://wa.me/${phone}`} target="_blank">
-        <FiMessageCircle />
-        WhatsApp
-      </Button>
+      {waPhone && (
+        <Button className="button--soft" as="a" href={`https://wa.me/${waPhone}`} target="_blank">
+          <FiMessageCircle />
+          WhatsApp
+        </Button>
+      )}
 
       <Button className="button--soft" as="a" href={`mailto:${email}`}>
         <FiMail />

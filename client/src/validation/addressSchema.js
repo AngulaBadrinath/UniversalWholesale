@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { isValidUsPhone } from '../utils/phone'
+import { isValidUsZip } from '../utils/zip'
 
 export const addressSchema = z.object({
   fullName: z
@@ -10,10 +12,7 @@ export const addressSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((val) => {
-      const digits = val.replace(/\D/g, '')
-      return digits.length === 10 || (digits.length === 11 && digits.startsWith('1'))
-    }, 'Please enter a valid 10-digit US phone number'),
+    .refine((val) => isValidUsPhone(val), 'Please enter a valid 10-digit US phone number'),
 
   line1: z.string().trim().min(5, 'Address Line 1 is required').max(150),
 
@@ -28,7 +27,7 @@ export const addressSchema = z.object({
   pincode: z
     .string()
     .trim()
-    .regex(/^\d{5}(-\d{4})?$/, 'Please enter a valid 5-digit US ZIP code'),
+    .refine((val) => isValidUsZip(val), 'Please enter a valid 5-digit US ZIP code'),
 
   label: z.enum(['Home', 'Office', 'Warehouse', 'Other']),
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isValidUsPhone } from '../utils/phone.js'
 
 export const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(60, 'Name cannot exceed 60 characters'),
@@ -6,10 +7,7 @@ export const registerSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((val) => {
-      const d = val.replace(/\D/g, '')
-      return d.length === 10 || (d.length === 11 && d.startsWith('1'))
-    }, 'Please enter a valid 10-digit US phone number'),
+    .refine((val) => isValidUsPhone(val), 'Please enter a valid 10-digit US phone number'),
   password: z.string().min(6, 'Password must be at least 6 characters').max(100, 'Password too long'),
   provider: z.enum(['email', 'google']).optional(),
 })

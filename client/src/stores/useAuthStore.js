@@ -6,6 +6,7 @@ import { tokenStorage } from '../services/tokenStorage'
 import { resetAuthState } from '../services/api'
 import { auth } from '../firebase/firebase'
 import { onAuthStateChanged } from 'firebase/auth'
+import { toE164 } from '../utils/phone'
 
 export const useAuthStore = create((set, get) => ({
   // =========================
@@ -24,31 +25,23 @@ export const useAuthStore = create((set, get) => ({
   // Initialize Firebase Auth
   // =========================
   initialize: () => {
-    const accessToken = tokenStorage.getAccessToken()
-    const refreshToken = tokenStorage.getRefreshToken()
-
-    return onAuthStateChanged(auth, (user) => {
-      set((state) => {
-        if (user) {
-          return {
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-            accessToken: accessToken || state.accessToken,
-            refreshToken: refreshToken || state.refreshToken,
-          }
-        }
-        return {
+    const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        set({
+          user: firebaseUser,
+          isAuthenticated: true,
+          isLoading: false,
+        })
+      } else {
+        set({
           user: null,
           isAuthenticated: false,
           isLoading: false,
-          error: null,
-          accessToken: null,
-          refreshToken: null,
-        }
-      })
+        })
+      }
     })
+
+    return unsub
   },
 
   // =========================
@@ -69,7 +62,11 @@ export const useAuthStore = create((set, get) => ({
         // Firebase login optional/demo fallback — proceed with backend JWT login
       }
 
-      const { data } = await authApi.login({ email, password })
+      const { data } = await authApi.login({
+        email,
+        password,
+      })
+
       const { user: mongoUser, accessToken: jwtToken, refreshToken: jwtRefresh } = data.data
 
       tokenStorage.setAccessToken(jwtToken)
@@ -83,12 +80,12 @@ export const useAuthStore = create((set, get) => ({
         refreshToken: jwtRefresh,
         isAuthenticated: true,
         isLoading: false,
+        error: null,
       })
 
-      // Load MongoDB profile as the single source of truth
-      const profile = await get().loadProfile()
+      await get().loadProfile()
 
-      return profile || mongoUser || credentialUser
+      return data
     } catch (error) {
       set({
         error: error.message,
@@ -108,7 +105,7 @@ export const useAuthStore = create((set, get) => ({
       error: null,
     })
 
-    const validPhone = phone && phone.trim() ? phone.trim() : '+919876543210'
+    const validPhone = phone ? toE164(phone) : ''
 
     try {
       let credentialUser = null
@@ -142,10 +139,9 @@ export const useAuthStore = create((set, get) => ({
         error: null,
       })
 
-      // Load MongoDB profile as the single source of truth
-      const profile = await get().loadProfile()
+      await get().loadProfile()
 
-      return profile || mongoUser || credentialUser
+      return data
     } catch (error) {
       set({
         error: error.message,
@@ -171,14 +167,14 @@ export const useAuthStore = create((set, get) => ({
       let jwtToken = null
       let jwtRefresh = null
       let mongoUser = null
-      const defaultPhone = `+91${Math.floor(1000000000 + Math.random() * 9000000000)}`
+      const googlePhone = credential.user.phoneNumber ? toE164(credential.user.phoneNumber) : undefined
 
       try {
         const { data } = await authApi.signup({
           name: credential.user.displayName || credential.user.email.split('@')[0],
           email: credential.user.email,
           password: credential.user.uid,
-          phone: defaultPhone,
+          phone: googlePhone,
           provider: 'google',
         })
         jwtToken = data.data?.accessToken
@@ -195,7 +191,7 @@ export const useAuthStore = create((set, get) => ({
           jwtRefresh = data.data?.refreshToken
           mongoUser = data.data?.user
         } catch {
-          // No backend tokens available — continue with Firebase auth only
+          // Both calls failed — fallback to Firebase user only
         }
       }
 

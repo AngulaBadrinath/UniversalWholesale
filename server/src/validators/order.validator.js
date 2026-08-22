@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { isValidUsPhone } from '../utils/phone.js'
+import { isValidUsZip } from '../utils/zip.js'
 
 export const addressSchema = z.object({
   businessName: z.string().min(2).max(120),
@@ -6,16 +8,16 @@ export const addressSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((val) => {
-      const d = val.replace(/\D/g, '')
-      return d.length === 10 || (d.length === 11 && d.startsWith('1'))
-    }, 'Please enter a valid 10-digit US phone number'),
+    .refine((val) => isValidUsPhone(val), 'Please enter a valid 10-digit US phone number'),
   email: z.union([z.literal(''), z.string().email()]).optional().default(''),
   line1: z.string().min(3).max(200),
   line2: z.string().max(200).optional().default(''),
   city: z.string().min(2).max(80),
   state: z.string().min(2).max(80),
-  pincode: z.string().trim().regex(/^\d{5}(-\d{4})?$/, 'Please enter a valid 5-digit US ZIP code'),
+  pincode: z
+    .string()
+    .trim()
+    .refine((val) => isValidUsZip(val), 'Please enter a valid 5-digit US ZIP code'),
   deliveryNotes: z.string().max(500).optional().default(''),
   currentLocation: z.string().max(500).optional().default(''),
 })

@@ -30,8 +30,8 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      required: [true, 'Phone number is required'],
       unique: true,
+      sparse: true,
       trim: true,
       match: [/^[+]?[0-9]{10,15}$/, 'Please enter a valid phone number'],
     },

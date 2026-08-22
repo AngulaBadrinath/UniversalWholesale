@@ -6,6 +6,8 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 import { NotificationService } from '../services/notification.service.js'
 import { getAppSettings } from '../services/setting.service.js'
 import { config } from '../config/env.js'
+import { toE164 } from '../utils/phone.js'
+import { cleanUsZip } from '../utils/zip.js'
 
 function generateOrderNumber() {
   const date = new Date()
@@ -16,6 +18,12 @@ function generateOrderNumber() {
 
 export const createOrder = asyncHandler(async (req, res) => {
   const { items, shippingAddress, location, notes } = req.body
+
+  const canonicalShippingAddress = {
+    ...shippingAddress,
+    phone: toE164(shippingAddress.phone),
+    pincode: cleanUsZip(shippingAddress.pincode),
+  }
 
   // Load pricing from the database (single source of truth).
   const settings = await getAppSettings()
@@ -112,7 +120,7 @@ export const createOrder = asyncHandler(async (req, res) => {
       deliveryCharges,
       tax,
       grandTotal,
-      shippingAddress,
+      shippingAddress: canonicalShippingAddress,
       location: location || {},
       paymentMethod: 'cod',
       paymentStatus: 'pending',
@@ -133,7 +141,7 @@ export const createOrder = asyncHandler(async (req, res) => {
     type: 'order_placed',
     recipient: req.user._id,
     recipientEmail: req.user.email,
-    recipientPhone: req.user.phone,
+    recipientPhone: canonicalShippingAddress.phone || req.user.phone,
     relatedOrder: order._id,
     channels: { email: {}, whatsapp: {} },
     subject: `Order Confirmed — #${order.orderNumber}`,

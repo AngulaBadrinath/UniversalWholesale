@@ -69,7 +69,7 @@ export function Header() {
 
           <input
             type="search"
-            placeholder="Search by product name, brand or SKU"
+            placeholder="Search by product name or brand"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />

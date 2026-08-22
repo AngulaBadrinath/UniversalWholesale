@@ -1,6 +1,7 @@
 import { User } from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
+import { toE164 } from '../utils/phone.js'
 
 // ─── Profile ─────────────────────────────────────────────────
 export const updateProfile = asyncHandler(async (req, res) => {
@@ -11,7 +12,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
   }
 
   if (name) user.name = name
-  if (phone) user.phone = phone
+  if (phone) user.phone = toE164(phone)
   if (avatar !== undefined) user.avatar = avatar
 
   if (firstName !== undefined) user.firstName = String(firstName).trim()

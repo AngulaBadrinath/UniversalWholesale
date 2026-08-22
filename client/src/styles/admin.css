@@ -737,6 +737,8 @@ I think bah, results it residing some most stack and mera share convention rainy
 .admin-card__body,
 .admin-table-card__body {
   padding: 24px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* ==========================================================
@@ -745,7 +747,10 @@ I think bah, results it residing some most stack and mera share convention rainy
 
 .admin-table-wrapper {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-lg);
   border: 1px solid #ececec;
   background: #fff;
@@ -1162,13 +1167,15 @@ I think bah, results it residing some most stack and mera share convention rainy
    ========================================================== */
 
 .product-toolbar {
-  display: grid;
-  grid-template-columns: 2fr repeat(3, 180px);
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
 }
 
 .product-toolbar__search {
+  flex: 1;
+  min-width: 220px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1187,6 +1194,7 @@ I think bah, results it residing some most stack and mera share convention rainy
 }
 
 .product-toolbar select {
+  min-width: 140px;
   height: 44px;
   border-radius: 10px;
   border: 1px solid #dcdcdc;
@@ -1194,9 +1202,17 @@ I think bah, results it residing some most stack and mera share convention rainy
   background: #fff;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 768px) {
   .product-toolbar {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .product-toolbar__search,
+  .product-toolbar select,
+  .product-toolbar .admin-btn {
+    width: 100%;
+    min-width: 100%;
   }
 }
 

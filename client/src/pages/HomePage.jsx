@@ -14,7 +14,7 @@ const whyChooseUs = [
   {
     icon: FiShield,
     title: 'Business-first catalog',
-    text: 'Products, categories, SKU details, and stock cues that suit wholesale buyers.',
+    text: 'Products, categories, live pricing, and stock cues that suit wholesale buyers.',
   },
   { icon: FiStar, title: 'Local support', text: 'Built for existing customers and the manual delivery workflow.' },
 ]

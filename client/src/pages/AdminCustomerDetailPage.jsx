@@ -11,75 +11,64 @@ import {
 } from '../components/admin/customers'
 
 import { Button, ErrorState, PageSkeleton } from '../components/ui'
-
 import { adminApi } from '../services/api/admin.api'
+import { toWhatsAppNumber } from '../utils/phone'
 
 export function AdminCustomerDetailPage() {
   const { id } = useParams()
 
   const [customer, setCustomer] = useState(null)
   const [orders, setOrders] = useState([])
-  const [summary, setSummary] = useState({ totalOrders: 0, totalSpent: 0 })
+  const [summary, setSummary] = useState({
+    totalOrders: 0,
+    totalSpent: 0,
+    averageOrderValue: 0,
+    lastOrderDate: null,
+  })
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [busy, setBusy] = useState(false)
 
-  const loadCustomer = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-
+  const loadData = useCallback(async () => {
     try {
-      const { data } = await adminApi.customers.getById(id)
+      setLoading(true)
+      setError(null)
 
-      setCustomer(data.data.customer)
-      setOrders(data.data.orders)
-      setSummary(data.data.summary)
+      const [resCustomer, resOrders] = await Promise.all([
+        adminApi.customers.getById(id),
+        adminApi.customers.getOrders(id),
+      ])
+
+      setCustomer(resCustomer.data.data.customer)
+      setOrders(resOrders.data.data.orders)
+      setSummary(resOrders.data.data.summary)
     } catch (err) {
-      setError(err.message || 'Unable to load customer')
+      setError(err?.message || 'Failed to load customer details')
     } finally {
       setLoading(false)
     }
   }, [id])
 
   useEffect(() => {
-    loadCustomer()
-  }, [loadCustomer])
+    loadData()
+  }, [loadData])
 
   async function handleToggleStatus() {
-    if (!customer) return
-
-    setBusy(true)
-
     try {
-      const { data } = await adminApi.customers.toggleStatus(customer._id)
-
-      toast.success(data.message || 'Customer status updated')
-
-      await loadCustomer()
+      await adminApi.customers.toggleStatus(id)
+      toast.success(customer.isActive ? 'Customer deactivated' : 'Customer activated')
+      loadData()
     } catch (err) {
-      // Surface the error through the retry-able state
-      setError(err.message || 'Unable to update customer status')
-    } finally {
-      setBusy(false)
+      toast.error(err?.message || 'Failed to update customer status')
     }
   }
 
   async function handleResetPassword() {
-    if (!customer) return
-
-    setBusy(true)
-
     try {
-      const { data } = await adminApi.customers.resetPassword(customer._id)
-
-      toast.success(data.message || 'Password reset link sent')
-
-      await loadCustomer()
-      return data
+      await adminApi.customers.resetPassword(id)
+      toast.success('Password reset link sent to customer email')
     } catch (err) {
-      setError(err.message || 'Unable to send password reset link')
-    } finally {
-      setBusy(false)
+      toast.error(err?.message || 'Failed to send password reset')
     }
   }
 
@@ -91,18 +80,14 @@ export function AdminCustomerDetailPage() {
     )
   }
 
-  if (error) {
+  if (error || !customer) {
     return (
       <div className="admin-page">
-        <ErrorState title="Could not load customer" description={error} onRetry={loadCustomer} />
-      </div>
-    )
-  }
-
-  if (!customer) {
-    return (
-      <div className="admin-page">
-        <h2>Customer not found</h2>
+        <ErrorState
+          title="Failed to Load Customer"
+          description={error || 'Customer not found'}
+          onRetry={loadData}
+        />
       </div>
     )
   }
@@ -113,8 +98,7 @@ export function AdminCustomerDetailPage() {
     totalSpent: summary.totalSpent,
   }
 
-  let phone = customer.phone?.replace(/\D/g, '') || ''
-  if (phone.length === 10) phone = `1${phone}`
+  const waPhone = toWhatsAppNumber(customer.phone)
 
   return (
     <div className="admin-page">
@@ -128,8 +112,8 @@ export function AdminCustomerDetailPage() {
           </Button>
         )}
 
-        {phone && (
-          <Button className="button--soft" as="a" href={`https://wa.me/${phone}`} target="_blank">
+        {waPhone && (
+          <Button className="button--soft" as="a" href={`https://wa.me/${waPhone}`} target="_blank">
             <FiMessageCircle />
             WhatsApp
           </Button>
@@ -138,12 +122,11 @@ export function AdminCustomerDetailPage() {
         <Button
           className={customer.isActive ? 'button--soft' : 'button--primary'}
           onClick={handleToggleStatus}
-          loading={busy}
         >
           {customer.isActive ? 'Disable Customer' : 'Enable Customer'}
         </Button>
 
-        <Button className="button--soft" onClick={handleResetPassword} loading={busy}>
+        <Button className="button--soft" onClick={handleResetPassword}>
           Reset Password
         </Button>
       </div>

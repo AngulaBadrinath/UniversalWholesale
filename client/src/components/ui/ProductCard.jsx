@@ -16,7 +16,7 @@ export const ProductCard = memo(function ProductCard({
   className = '',
 }) {
   const { items, addItem, updateQuantity } = useCart()
-  const { _id, name, sellingPrice, mrp, weight, brand, sku, stock, lowStockThreshold } = product
+  const { _id, name, sellingPrice, mrp, weight, brand, stock, lowStockThreshold } = product
 
   const productId = _id || product.id
   const image = getProductImage(product)
@@ -57,7 +57,7 @@ export const ProductCard = memo(function ProductCard({
             alt={name}
             loading="lazy"
             onError={(e) => {
-              e.currentTarget.src = '/placeholder-product.png'
+              e.currentTarget.src = '/placeholder-product.svg'
             }}
             onLoad={(e) => {
               e.currentTarget.setAttribute('data-loaded', 'true')
@@ -96,8 +96,6 @@ export const ProductCard = memo(function ProductCard({
           {brand && weight && <span className="product-card__separator">•</span>}
           {weight && <span className="product-card__unit">{weight}</span>}
         </div>
-
-        {sku && <p className="product-card__sku">SKU: {sku}</p>}
 
         {outOfStock ? (
           <p className="product-card__stock product-card__stock--out">Currently unavailable</p>

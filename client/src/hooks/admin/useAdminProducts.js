@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { adminApi } from '../../services/api/admin.api'
+import { productKeys } from '../useProducts'
 
 export function useAdminProducts() {
+  const queryClient = useQueryClient()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -82,6 +85,8 @@ export function useAdminProducts() {
         setProducts((prev) => [data.data.product, ...prev])
       }
 
+      await queryClient.invalidateQueries({ queryKey: productKeys.all })
+
       closeModal()
       toast.success(selectedProduct ? 'Product updated' : 'Product created')
     } catch (err) {
@@ -106,6 +111,8 @@ export function useAdminProducts() {
       await adminApi.products.delete(selectedProduct._id)
 
       setProducts((prev) => prev.filter((p) => p._id !== selectedProduct._id))
+
+      await queryClient.invalidateQueries({ queryKey: productKeys.all })
 
       closeDelete()
       toast.success('Product deleted')

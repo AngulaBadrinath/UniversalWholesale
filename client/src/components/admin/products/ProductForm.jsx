@@ -83,7 +83,7 @@ export function ProductForm({ product, onSubmit, onCancel }) {
         ? [preview]
         : product?.images?.length
           ? product.images
-          : ['/placeholder-product.png'],
+          : ['https://res.cloudinary.com/guamywwt/image/upload/products/placeholder.jpg'],
     })
   }
 
@@ -202,6 +202,17 @@ export function ProductForm({ product, onSubmit, onCancel }) {
               <FiUpload />
               Upload Image
             </Button>
+
+            <div style={{ width: '100%', marginTop: '8px' }}>
+              <input
+                type="text"
+                className="field__input"
+                style={{ fontSize: '0.8rem', padding: '6px 10px', height: '36px' }}
+                placeholder="Or paste Image URL..."
+                value={preview && !preview.startsWith('data:') ? preview : ''}
+                onChange={(e) => setPreview(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="admin-status-card">

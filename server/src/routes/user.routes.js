@@ -3,6 +3,7 @@ import { updateProfile } from '../controllers/user.controller.js'
 import { protect } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 import { z } from 'zod'
+import { isValidUsPhone } from '../utils/phone.js'
 
 const router = Router()
 
@@ -15,8 +16,7 @@ const profileSchema = z.object({
     .trim()
     .refine((val) => {
       if (!val) return true
-      const d = val.replace(/\D/g, '')
-      return d.length === 10 || (d.length === 11 && d.startsWith('1'))
+      return isValidUsPhone(val)
     }, 'Please enter a valid 10-digit US phone number')
     .optional(),
   avatar: z.string().url().optional(),

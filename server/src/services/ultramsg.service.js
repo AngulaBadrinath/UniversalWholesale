@@ -1,24 +1,12 @@
 import { config } from '../config/env.js'
-
-/**
- * Normalise phone numbers for UltraMsg / WhatsApp.
- * Accepts formats like:
- *   - 9392194760
- *   - +919392194760
- *   - 919392194760
- * Always returns digits only: 919392194760
- */
-function normalizePhone(phone) {
-  if (!phone) return ''
-  return String(phone).replace(/[^\d]/g, '')
-}
+import { toWhatsAppNumber } from '../utils/phone.js'
 
 export async function sendUltraMsg({ to, body = '' }) {
   const instanceId = config.whatsapp.ultramsg?.instanceId
   const token = config.whatsapp.ultramsg?.token
   const baseUrl = config.whatsapp.ultramsg?.baseUrl
 
-        // Mirror email.service.js / whatsapp.service.js: skip delivery gracefully
+  // Mirror email.service.js / whatsapp.service.js: skip delivery gracefully
   // when credentials are missing instead of throwing. A thrown error is caught
   // by notification.service.deliver(), and because it is not a permanent
   // 401/403/422 pattern it is retried with exponential backoff (~14s) which
@@ -29,7 +17,7 @@ export async function sendUltraMsg({ to, body = '' }) {
     return { skipped: true }
   }
 
-  const normalizedTo = normalizePhone(to)
+  const normalizedTo = toWhatsAppNumber(to)
   if (!normalizedTo) {
     throw new Error('UltraMsg recipient phone number is required')
   }

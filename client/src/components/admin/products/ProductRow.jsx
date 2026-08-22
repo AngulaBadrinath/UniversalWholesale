@@ -1,6 +1,7 @@
 import { FiEdit2, FiTrash2 } from 'react-icons/fi'
 
 import { Price } from '../../ui/Price'
+import { getProductImage } from '../../../utils/productImage'
 
 export function ProductRow({ product, onEdit, onDelete }) {
   const stockStatus =
@@ -16,7 +17,14 @@ export function ProductRow({ product, onEdit, onDelete }) {
   return (
     <tr>
       <td>
-        <img src={product.images?.[0]} alt={product.name} className="admin-product-image" />
+        <img
+          src={getProductImage(product)}
+          alt={product.name}
+          className="admin-product-image"
+          onError={(e) => {
+            e.currentTarget.src = '/placeholder-product.svg'
+          }}
+        />
       </td>
 
       <td>
