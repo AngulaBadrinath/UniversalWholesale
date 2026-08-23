@@ -4,7 +4,6 @@ import toast from 'react-hot-toast'
 import '../../styles/components/product-card.css'
 
 import { Badge } from './Badge'
-import { Price } from './Price'
 import { QuantitySelector } from './QuantitySelector'
 import { getProductImage } from '../../utils/productImage'
 import { useCart } from '../../hooks/useCart'
@@ -81,12 +80,6 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <div className="product-card__body">
-        {!outOfStock && lowStock && (
-          <span className="product-card__stock-tag product-card__stock-tag--low">
-            ⚠️ Low Stock ({stock} left)
-          </span>
-        )}
-
         <Link to={`/products/${productId}`} className="product-card__name" title={name}>
           {name}
         </Link>
@@ -99,12 +92,14 @@ export const ProductCard = memo(function ProductCard({
 
         {outOfStock ? (
           <p className="product-card__stock product-card__stock--out">Currently unavailable</p>
+        ) : lowStock ? (
+          <p className="product-card__stock product-card__stock--low">
+            ⚠️ Low stock ({stock} left)
+          </p>
         ) : (
-          !lowStock && (
-            <p className="product-card__stock product-card__stock--available">
-              ✔ {stock} units available
-            </p>
-          )
+          <p className="product-card__stock product-card__stock--available">
+            ✔ {stock} in stock
+          </p>
         )}
 
         <div className="product-card__pricing-stack">
