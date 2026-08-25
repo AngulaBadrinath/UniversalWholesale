@@ -1,7 +1,7 @@
 import { FiPackage, FiAlertTriangle, FiXCircle, FiDollarSign } from 'react-icons/fi'
 
 import { StatCard, StatsGrid } from '../dashboard'
-import { formatCurrency } from '../../ui/Price'
+import { formatCurrency } from '../../../utils/formatCurrency'
 
 export function InventoryStats({ totalProducts, lowStock, outOfStock, inventoryValue }) {
   return (

@@ -1,4 +1,4 @@
-import { formatCurrency } from '../../ui/Price'
+import { formatCurrency, roundCurrency } from '../../../utils/formatCurrency'
 import { getProductImage } from '../../../utils/productImage'
 
 export function OrderProductsTable({ order }) {
@@ -27,7 +27,7 @@ export function OrderProductsTable({ order }) {
                 const name = item.name || item.product?.name || 'Product'
                 const brand = item.brand || item.product?.brand || '—'
                 const weight = item.weight || item.packSize || item.unit || ''
-                const price = Number(item.sellingPrice ?? item.price ?? 0)
+                const price = roundCurrency(Number(item.sellingPrice ?? item.price ?? 0))
                 const qty = Number(item.quantity ?? 1)
                 const itemKey =
                   item.sku ||
@@ -61,7 +61,7 @@ export function OrderProductsTable({ order }) {
                     <td>{formatCurrency(price)}</td>
 
                     <td>
-                      <strong>{formatCurrency(price * qty)}</strong>
+                      <strong>{formatCurrency(roundCurrency(price * qty))}</strong>
                     </td>
                   </tr>
                 )

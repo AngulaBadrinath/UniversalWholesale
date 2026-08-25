@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 import { settingsApi } from '../services/api/settings.api'
-import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD, TAX_RATE } from '../constants/pricing.constants'
+import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '../constants/pricing.constants'
 
 export const DEFAULT_SETTINGS = {
   storeName: 'Universal Wholesale',

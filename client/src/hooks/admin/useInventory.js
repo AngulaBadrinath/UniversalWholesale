@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 
 import { adminApi } from '../../services/api/admin.api'
 import { useDebounce } from '../useDebounce'
+import { roundCurrency } from '../../utils/formatCurrency'
 
 const PAGE_SIZE = 100
 
@@ -115,7 +116,13 @@ export function useInventory() {
   const outOfStock = alerts.outOfStock?.length ?? 0
 
   const inventoryValue = useMemo(
-    () => inventory.reduce((sum, p) => sum + p.stock * p.sellingPrice, 0),
+    () =>
+      roundCurrency(
+        inventory.reduce(
+          (sum, p) => sum + (Number(p.stock) || 0) * (Number(p.sellingPrice) || 0),
+          0,
+        ),
+      ),
     [inventory],
   )
 

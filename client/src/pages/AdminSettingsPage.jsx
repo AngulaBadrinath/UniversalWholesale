@@ -3,7 +3,6 @@ import { Button } from '../components/ui'
 import {
   StoreSettings,
   DeliverySettings,
-  TaxSettings,
   NotificationSettings,
 } from '../components/admin/settings'
 

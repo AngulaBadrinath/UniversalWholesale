@@ -3,7 +3,7 @@ import { FiArrowRight, FiTrash2 } from 'react-icons/fi'
 import { useCart } from '../hooks/useCart'
 import { useAuthStore } from '../stores/useAuthStore'
 import { Button, Price, QuantitySelector } from '../components/ui'
-import { formatCurrency } from '../utils/formatCurrency'
+import { formatCurrency, roundCurrency } from '../utils/formatCurrency'
 import { getProductImage } from '../utils/productImage'
 
 export function CartPage() {
@@ -14,7 +14,6 @@ export function CartPage() {
     subtotal,
     discount,
     deliveryCharges,
-    tax,
     grandTotal,
     itemCount,
     updateQuantity,
@@ -117,7 +116,7 @@ export function CartPage() {
                     <span>Total</span>
 
                     <strong>
-                      <Price amount={product.sellingPrice * quantity} />
+                      <Price amount={roundCurrency((Number(product.sellingPrice) || 0) * quantity)} />
                     </strong>
                   </div>
                 </div>

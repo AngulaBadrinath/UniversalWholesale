@@ -1,6 +1,6 @@
 import { FiEdit3 } from 'react-icons/fi'
 
-import { formatCurrency } from '../../ui/Price'
+import { formatCurrency, roundCurrency } from '../../../utils/formatCurrency'
 import { InventoryStatusBadge } from './InventoryStatusBadge'
 
 export function InventoryRow({ product, onAdjustStock }) {
@@ -33,7 +33,7 @@ export function InventoryRow({ product, onAdjustStock }) {
         <InventoryStatusBadge stock={product.stock} threshold={product.lowStockThreshold} />
       </td>
 
-      <td>{formatCurrency(product.stock * product.sellingPrice)}</td>
+      <td>{formatCurrency(roundCurrency((Number(product.stock) || 0) * (Number(product.sellingPrice) || 0)))}</td>
 
       <td>
         <button type="button" className="button button--soft" onClick={handleClick}>

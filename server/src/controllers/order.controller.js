@@ -8,6 +8,7 @@ import { getAppSettings } from '../services/setting.service.js'
 import { config } from '../config/env.js'
 import { toE164 } from '../utils/phone.js'
 import { cleanUsZip } from '../utils/zip.js'
+import { roundCurrency, formatCurrency } from '../utils/money.js'
 
 function generateOrderNumber() {
   const date = new Date()
@@ -27,9 +28,9 @@ export const createOrder = asyncHandler(async (req, res) => {
 
   // Load pricing from the database (single source of truth).
   const settings = await getAppSettings()
-  const deliveryFee = Number(settings.deliveryFee) || 0
-  const freeDeliveryThreshold = Number(settings.freeDeliveryThreshold) || 0
-  const taxRate = Number(settings.taxRate) || 0
+  const deliveryFee = roundCurrency(settings.deliveryFee || 0)
+  const freeDeliveryThreshold = roundCurrency(settings.freeDeliveryThreshold || 0)
+  const taxRate = 0
 
   // Validate products and calculate totals
   const productIds = items.map((i) => i.product)
@@ -52,14 +53,14 @@ export const createOrder = asyncHandler(async (req, res) => {
       throw new AppError(`Insufficient stock for ${product.name}. Only ${product.stock} left.`, 400)
     }
 
-    const itemTotal = product.sellingPrice * item.quantity
-    const itemMrp = product.mrp * item.quantity
+    const itemTotal = roundCurrency(product.sellingPrice * item.quantity)
+    const itemMrp = roundCurrency(product.mrp * item.quantity)
     const itemDiscount =
       product.discount ||
       (product.mrp > product.sellingPrice ? Math.round(((product.mrp - product.sellingPrice) / product.mrp) * 100) : 0)
 
-    subtotal += itemTotal
-    discountAmount += itemMrp - itemTotal
+    subtotal = roundCurrency(subtotal + itemTotal)
+    discountAmount = roundCurrency(discountAmount + (itemMrp - itemTotal))
 
     const productImg =
       (Array.isArray(product.images) && product.images[0]) || product.image || ''
@@ -81,12 +82,12 @@ export const createOrder = asyncHandler(async (req, res) => {
       sku: product.sku || '',
       quantity: item.quantity,
       orderedQuantity: item.quantity,
-      mrp: product.mrp,
-      sellingPrice: product.sellingPrice,
-      price: product.sellingPrice,
+      mrp: roundCurrency(product.mrp),
+      sellingPrice: roundCurrency(product.sellingPrice),
+      price: roundCurrency(product.sellingPrice),
       discount: itemDiscount,
       discountPercentage: itemDiscount,
-      subtotal: Math.round(itemTotal * 100) / 100,
+      subtotal: itemTotal,
       productStatusAtPurchase: product.isActive ? 'active' : 'inactive',
     })
   }
@@ -94,7 +95,7 @@ export const createOrder = asyncHandler(async (req, res) => {
   // Calculate charges from database settings
   const deliveryCharges = subtotal >= freeDeliveryThreshold ? 0 : deliveryFee
   const tax = 0
-  const grandTotal = Math.round((subtotal + deliveryCharges) * 100) / 100
+  const grandTotal = roundCurrency(subtotal + deliveryCharges)
 
   const reservedItems = []
   let order
@@ -115,8 +116,8 @@ export const createOrder = asyncHandler(async (req, res) => {
       orderNumber: generateOrderNumber(),
       user: req.user._id,
       items: orderItems,
-      subtotal: Math.round(subtotal * 100) / 100,
-      discountAmount: Math.round(discountAmount * 100) / 100,
+      subtotal,
+      discountAmount,
       deliveryCharges,
       tax,
       grandTotal,
@@ -137,6 +138,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 
   // Send notifications
   const itemsSummary = orderItems.map(i => `${i.name} x${i.quantity}`).join(', ')
+  const formattedGrandTotal = formatCurrency(grandTotal)
   await NotificationService.send({
     type: 'order_placed',
     recipient: req.user._id,
@@ -145,16 +147,16 @@ export const createOrder = asyncHandler(async (req, res) => {
     relatedOrder: order._id,
     channels: { email: {}, whatsapp: {} },
     subject: `Order Confirmed — #${order.orderNumber}`,
-    content: `Your order #${order.orderNumber} has been placed. Total: $${grandTotal}`,
+    content: `Your order #${order.orderNumber} has been placed. Total: ${formattedGrandTotal}`,
     payload: {
       name: req.user.name,
       orderNumber: order.orderNumber,
-      amount: `$${grandTotal}`,
+      amount: formattedGrandTotal,
       items: itemsSummary,
       status: 'Pending',
       emailType: 'order_placed',
       templateName: 'order_updates',
-      body: `🛒 Universal Wholesale\nHello ${req.user.name}\nThank you for your order.\nOrder Number\n${order.orderNumber}\nAmount\n$${grandTotal}\nStatus\nConfirmed\nWe'll notify you about every update.\nThank you.\nUniversal Wholesale`,
+      body: `🛒 Universal Wholesale\nHello ${req.user.name}\nThank you for your order.\nOrder Number\n${order.orderNumber}\nAmount\n${formattedGrandTotal}\nStatus\nConfirmed\nWe'll notify you about every update.\nThank you.\nUniversal Wholesale`,
     },
   })
   const admin = await User.findOne({ role: ROLES.ADMIN, isActive: true })
@@ -169,8 +171,8 @@ export const createOrder = asyncHandler(async (req, res) => {
       relatedOrder: order._id,
       channels: { email: {}, whatsapp: {} },
       subject: `New Order — #${order.orderNumber}`,
-      content: `A new order #${order.orderNumber} was placed for $${grandTotal}.`,
-      payload: { orderNumber: order.orderNumber, amount: `$${grandTotal}` },
+      content: `A new order #${order.orderNumber} was placed for ${formattedGrandTotal}.`,
+      payload: { orderNumber: order.orderNumber, amount: formattedGrandTotal },
     })
   }
   res.status(201).json({ success: true, data: { order } })

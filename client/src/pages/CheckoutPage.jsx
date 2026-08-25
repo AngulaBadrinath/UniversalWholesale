@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiArrowLeft, FiCheck, FiMapPin, FiNavigation, FiTruck } from 'react-icons/fi'
+import { FiArrowLeft, FiCheck, FiNavigation } from 'react-icons/fi'
 import { useCart } from '../hooks/useCart'
 import { useCreateOrder } from '../hooks/useOrders'
 import { useAuthStore } from '../stores/useAuthStore'
 import { Button, Input, EmptyState, USPhoneInput } from '../components/ui'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, roundCurrency } from '@/utils/formatCurrency'
 import { isValidUsPhone, toE164 } from '../utils/phone'
 import { isValidUsZip, cleanUsZip } from '../utils/zip'
 import { Modal } from '../components/ui/Modal'
@@ -562,7 +562,7 @@ export function CheckoutPage() {
                 <small>Qty: {quantity}</small>
               </div>
 
-              <strong>{formatCurrency(product.sellingPrice * quantity)}</strong>
+              <strong>{formatCurrency(roundCurrency((Number(product.sellingPrice) || 0) * quantity))}</strong>
             </div>
           ))}
 

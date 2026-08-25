@@ -1,6 +1,7 @@
 export { Button } from './Button'
 export { Input, Textarea, Select, Checkbox, Radio, Switch } from './Input'
 export { SearchBar } from './SearchBar'
+export { SearchAutocomplete } from './SearchAutocomplete'
 export { Card, CardHeader, CardBody, CardFooter, StatsCard, TableCard } from './Card'
 export { Badge } from './Badge'
 export { Modal } from './Modal'

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { useSettingsStore } from './useSettingsStore'
+import { roundCurrency } from '../utils/formatCurrency'
 
 export const useCartStore = create(
   persist(
@@ -56,21 +57,30 @@ export const useCartStore = create(
 
       getSubtotal: () => {
         const { items } = get()
-        return items.reduce((sum, i) => sum + i.product.sellingPrice * i.quantity, 0)
+        const raw = items.reduce(
+          (sum, i) => sum + (Number(i.product.sellingPrice) || 0) * i.quantity,
+          0,
+        )
+        return roundCurrency(raw)
       },
 
       getDiscount: () => {
         const { items } = get()
-        return items.reduce(
-          (sum, i) => sum + (i.product.mrp - i.product.sellingPrice) * i.quantity,
+        const raw = items.reduce(
+          (sum, i) =>
+            sum +
+            ((Number(i.product.mrp) || Number(i.product.sellingPrice) || 0) -
+              (Number(i.product.sellingPrice) || 0)) *
+              i.quantity,
           0,
         )
+        return Math.max(0, roundCurrency(raw))
       },
 
       getDeliveryCharges: () => {
         const { deliveryFee = 0, freeDeliveryThreshold = 0 } = useSettingsStore.getState().settings
         const subtotal = get().getSubtotal()
-        return subtotal >= freeDeliveryThreshold ? 0 : deliveryFee
+        return subtotal >= Number(freeDeliveryThreshold) ? 0 : roundCurrency(deliveryFee)
       },
 
       getTax: () => 0,
@@ -78,7 +88,7 @@ export const useCartStore = create(
       getGrandTotal: () => {
         const subtotal = get().getSubtotal()
         const delivery = get().getDeliveryCharges()
-        return Math.round((subtotal + delivery) * 100) / 100
+        return roundCurrency(subtotal + delivery)
       },
 
       getItemCount: () => {

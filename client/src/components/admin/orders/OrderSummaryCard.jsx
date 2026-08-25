@@ -1,4 +1,4 @@
-import { formatCurrency } from '../../ui/Price'
+import { formatCurrency, roundCurrency } from '../../../utils/formatCurrency'
 
 export function OrderSummaryCard({ order }) {
   return (
@@ -11,7 +11,7 @@ export function OrderSummaryCard({ order }) {
         {order?.items?.map((item, idx) => {
           const name = item.name || item.product?.name || 'Product'
           const qty = Number(item.quantity ?? 1)
-          const price = Number(item.sellingPrice ?? item.price ?? 0)
+          const price = roundCurrency(Number(item.sellingPrice ?? item.price ?? 0))
           const itemKey =
             item.sku ||
             (typeof item.product === 'object' ? item.product?._id : item.product) ||
@@ -24,7 +24,7 @@ export function OrderSummaryCard({ order }) {
                 {name} × {qty}
               </span>
 
-              <strong>{formatCurrency(qty * price)}</strong>
+              <strong>{formatCurrency(roundCurrency(qty * price))}</strong>
             </div>
           )
         })}

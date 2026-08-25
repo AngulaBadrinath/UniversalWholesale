@@ -10,6 +10,8 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateCryptoToken, hashCryptoToken } from "../utils/tokens.js";
 import { uploadCategoryIcon } from "../services/cloudinary.service.js";
+import { roundCurrency } from "../utils/money.js";
+import { invalidateSearchIndex } from "../utils/searchEngine.js";
 
 // ─── Dashboard ───────────────────────────────────────────────
 export const getDashboard = asyncHandler(async (req, res) => {
@@ -80,8 +82,8 @@ export const getDashboard = asyncHandler(async (req, res) => {
     success: true,
     data: {
       stats: {
-        totalRevenue: totalRevenue[0]?.total || 0,
-        todayRevenue: todayRevenue[0]?.total || 0,
+        totalRevenue: roundCurrency(totalRevenue[0]?.total || 0),
+        todayRevenue: roundCurrency(todayRevenue[0]?.total || 0),
         totalOrders,
         todayOrders,
         totalCustomers,
@@ -184,6 +186,13 @@ export const createProduct = asyncHandler(async (req, res) => {
 
   data.isFeatured ||= false;
 
+  if (data.mrp !== undefined) {
+    data.mrp = roundCurrency(data.mrp);
+  }
+  if (data.sellingPrice !== undefined) {
+    data.sellingPrice = roundCurrency(data.sellingPrice);
+  }
+
   data.discount =
     data.discount ??
     Math.max(0, Math.round(((data.mrp - data.sellingPrice) / data.mrp) * 100));
@@ -193,6 +202,7 @@ export const createProduct = asyncHandler(async (req, res) => {
   }
 
   const product = await Product.create(data);
+  invalidateSearchIndex();
 
   res.status(201).json({
     success: true,
@@ -201,13 +211,21 @@ export const createProduct = asyncHandler(async (req, res) => {
 });
 
 export const updateProduct = asyncHandler(async (req, res) => {
-  const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+  const data = { ...req.body };
+  if (data.mrp !== undefined) {
+    data.mrp = roundCurrency(data.mrp);
+  }
+  if (data.sellingPrice !== undefined) {
+    data.sellingPrice = roundCurrency(data.sellingPrice);
+  }
+  const product = await Product.findByIdAndUpdate(req.params.id, data, {
     new: true,
     runValidators: true,
   });
   if (!product) {
     throw new AppError("Product not found", 404);
   }
+  invalidateSearchIndex();
   res.json({ success: true, data: { product } });
 });
 
@@ -220,6 +238,7 @@ export const deleteProduct = asyncHandler(async (req, res) => {
   if (!product) {
     throw new AppError("Product not found", 404);
   }
+  invalidateSearchIndex();
   res.json({ success: true, message: "Product deleted successfully" });
 });
 
@@ -241,6 +260,7 @@ export const createCategory = asyncHandler(async (req, res) => {
   }
 
   const category = await Category.create(data);
+  invalidateSearchIndex();
   res.status(201).json({ success: true, data: { category } });
 });
 
@@ -263,6 +283,7 @@ export const updateCategory = asyncHandler(async (req, res) => {
     runValidators: true,
   });
 
+  invalidateSearchIndex();
   res.json({ success: true, data: { category } });
 });
 
@@ -274,6 +295,7 @@ export const toggleCategoryStatus = asyncHandler(async (req, res) => {
 
   category.isActive = !category.isActive;
   await category.save();
+  invalidateSearchIndex();
 
   res.json({
     success: true,
@@ -291,6 +313,7 @@ export const deleteCategory = asyncHandler(async (req, res) => {
   if (!category) {
     throw new AppError("Category not found", 404);
   }
+  invalidateSearchIndex();
   res.json({ success: true, message: "Category deactivated successfully" });
 });
 
@@ -503,7 +526,7 @@ export const getCustomerById = asyncHandler(async (req, res) => {
       orders,
       summary: {
         totalOrders: orders.length,
-        totalSpent,
+        totalSpent: roundCurrency(totalSpent),
       },
     },
   });
@@ -615,7 +638,27 @@ export const getSalesReport = asyncHandler(async (req, res) => {
     ]),
   ]);
 
-  res.json({ success: true, data: { dailySales, topProducts, categorySales } });
+  const formattedDailySales = dailySales.map((d) => ({
+    ...d,
+    total: roundCurrency(d.total),
+  }));
+  const formattedTopProducts = topProducts.map((p) => ({
+    ...p,
+    total: roundCurrency(p.total),
+  }));
+  const formattedCategorySales = categorySales.map((c) => ({
+    ...c,
+    total: roundCurrency(c.total),
+  }));
+
+  res.json({
+    success: true,
+    data: {
+      dailySales: formattedDailySales,
+      topProducts: formattedTopProducts,
+      categorySales: formattedCategorySales,
+    },
+  });
 });
 
 // ─── Inventory ───────────────────────────────────────────────

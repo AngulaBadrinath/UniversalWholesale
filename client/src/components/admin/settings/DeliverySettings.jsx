@@ -1,4 +1,5 @@
 import { Input } from '../../ui'
+import { roundCurrency } from '../../../utils/formatCurrency'
 
 export function DeliverySettings({ settings, updateField }) {
   return (
@@ -9,15 +10,21 @@ export function DeliverySettings({ settings, updateField }) {
         <Input
           label="Delivery Fee ($)"
           type="number"
-          value={settings.deliveryFee}
-          onChange={(e) => updateField('deliveryFee', Number(e.target.value))}
+          step="0.01"
+          min="0"
+          placeholder="0.00"
+          value={settings.deliveryFee ?? ''}
+          onChange={(e) => updateField('deliveryFee', roundCurrency(e.target.value))}
         />
 
         <Input
           label="Free Delivery Threshold ($)"
           type="number"
-          value={settings.freeDeliveryThreshold}
-          onChange={(e) => updateField('freeDeliveryThreshold', Number(e.target.value))}
+          step="0.01"
+          min="0"
+          placeholder="0.00"
+          value={settings.freeDeliveryThreshold ?? ''}
+          onChange={(e) => updateField('freeDeliveryThreshold', roundCurrency(e.target.value))}
           helperText="Orders above this amount get free delivery"
         />
       </div>

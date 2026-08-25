@@ -12,7 +12,7 @@ export const productKeys = {
 export function useProducts(params) {
   return useQuery({
     queryKey: productKeys.list(params),
-    queryFn: () => productsApi.list(params).then((res) => res.data.data),
+    queryFn: ({ signal }) => productsApi.list(params, signal).then((res) => res.data.data),
     keepPreviousData: true,
   })
 }
@@ -33,10 +33,13 @@ export function useFeaturedProducts() {
 }
 
 export function useProductSuggestions(q) {
+  const normalizedQuery = (q || '').trim().toLowerCase()
   return useQuery({
-    queryKey: [...productKeys.all, 'suggestions', q],
-    queryFn: () => productsApi.getSuggestions(q).then((res) => res.data.data.suggestions),
-    enabled: Boolean(q && q.length >= 2),
+    queryKey: [...productKeys.all, 'suggestions', normalizedQuery],
+    queryFn: ({ signal }) =>
+      productsApi.getSuggestions(normalizedQuery, signal).then((res) => res.data.data),
+    enabled: Boolean(normalizedQuery && normalizedQuery.length >= 2),
     staleTime: 30_000,
+    keepPreviousData: false,
   })
 }

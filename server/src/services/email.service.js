@@ -61,7 +61,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
         </tr>
         <tr>
           <td style="padding: 8px 0;">Delivery Charges</td>
-          <td style="text-align: right; padding: 8px 0;">${parseFloat(amount.replace(/[^0-9.]/g, '')) >= 499 ? 'Free' : '$29'}</td>
+          <td style="text-align: right; padding: 8px 0;">${parseFloat(amount.replace(/[^0-9.]/g, '')) >= 499 ? 'Free' : '$29.00'}</td>
         </tr>
         <tr style="font-weight: bold; border-top: 2px solid ${brandColor};">
           <td style="padding: 12px 0 8px 0;">Grand Total</td>

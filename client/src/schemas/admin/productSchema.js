@@ -1,23 +1,35 @@
 import { z } from 'zod'
+import { isValidMoney } from '../../utils/formatCurrency.js'
 
-export const productSchema = z.object({
-  name: z.string().min(2, 'Product name is required'),
+const moneyInputSchema = (fieldName) =>
+  z.coerce
+    .number({ invalid_type_error: `${fieldName} must be a valid number` })
+    .min(0, `${fieldName} cannot be negative`)
+    .refine((val) => isValidMoney(val), `${fieldName} cannot have more than 2 decimal places`)
 
-  brand: z.string().min(2, 'Brand is required'),
+export const productSchema = z
+  .object({
+    name: z.string().min(2, 'Product name is required'),
 
-  category: z.string().min(1, 'Select a category'),
+    brand: z.string().min(2, 'Brand is required'),
 
-  weight: z.string().min(1, 'Weight is required'),
+    category: z.string().min(1, 'Select a category'),
 
-  sku: z.string().min(1, 'SKU is required'),
+    weight: z.string().min(1, 'Weight is required'),
 
-  mrp: z.coerce.number().positive(),
+    sku: z.string().min(1, 'SKU is required'),
 
-  sellingPrice: z.coerce.number().positive(),
+    mrp: moneyInputSchema('MRP'),
 
-  stock: z.coerce.number().int().min(0),
+    sellingPrice: moneyInputSchema('Selling price'),
 
-  description: z.string().min(5, 'Description is required'),
+    stock: z.coerce.number().int().min(0),
 
-  isActive: z.boolean().default(true),
-})
+    description: z.string().min(5, 'Description is required'),
+
+    isActive: z.boolean().default(true),
+  })
+  .refine((data) => data.sellingPrice <= data.mrp, {
+    message: 'Selling price cannot exceed MRP',
+    path: ['sellingPrice'],
+  })

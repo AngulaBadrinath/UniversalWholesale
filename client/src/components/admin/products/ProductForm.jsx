@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FiImage, FiSave, FiUpload, FiX } from 'react-icons/fi'
 
 import { Button, Input } from '../../ui'
 import { useProductForm } from '../../../hooks/admin/useProductForm'
 import { adminApi } from '../../../services/api/admin.api'
+import { roundCurrency } from '../../../utils/formatCurrency'
 
 export function ProductForm({ product, onSubmit, onCancel }) {
   const {
@@ -26,7 +27,7 @@ export function ProductForm({ product, onSubmit, onCancel }) {
       try {
         const res = await adminApi.categories.list()
         setCategories(res.data.data.categories)
-      } catch (err) {
+      } catch {
         // Categories list optional fallback
       }
     }
@@ -71,9 +72,9 @@ export function ProductForm({ product, onSubmit, onCancel }) {
 
       ...values,
 
-      mrp: Number(values.mrp),
+      mrp: roundCurrency(values.mrp),
 
-      sellingPrice: Number(values.sellingPrice),
+      sellingPrice: roundCurrency(values.sellingPrice),
 
       stock: Number(values.stock),
 
@@ -130,6 +131,7 @@ export function ProductForm({ product, onSubmit, onCancel }) {
 
             <Input
               type="number"
+              min="0"
               label="Stock"
               placeholder="0"
               error={errors.stock?.message}
@@ -140,16 +142,20 @@ export function ProductForm({ product, onSubmit, onCancel }) {
           <div className="admin-form-row">
             <Input
               type="number"
+              step="0.01"
+              min="0"
               label="MRP"
-              placeholder="0"
+              placeholder="0.00"
               error={errors.mrp?.message}
               {...register('mrp')}
             />
 
             <Input
               type="number"
+              step="0.01"
+              min="0"
               label="Selling Price"
-              placeholder="0"
+              placeholder="0.00"
               error={errors.sellingPrice?.message}
               {...register('sellingPrice')}
             />

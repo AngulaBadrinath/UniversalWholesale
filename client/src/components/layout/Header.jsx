@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi'
+import { FiMenu, FiShoppingBag, FiX } from 'react-icons/fi'
 
 import { primaryNavigation } from '../../data/navigation'
 import { AUTH_ROUTES } from '../../constants/authRoutes'
@@ -11,6 +11,7 @@ import { useAuth } from '../../hooks'
 import { BrandMark } from '../ui/BrandMark'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { Button } from '../ui/Button'
+import { SearchAutocomplete } from '../ui/SearchAutocomplete'
 
 import { UserMenu } from '../auth'
 
@@ -26,18 +27,6 @@ export function Header() {
   const itemCount = useCartStore((state) => state.getItemCount())
 
   const { isAuthenticated } = useAuth()
-
-  const [searchTerm, setSearchTerm] = useState('')
-
-  const navigate = useNavigate()
-
-  function handleSearch(e) {
-    e.preventDefault()
-
-    if (searchTerm.trim()) {
-      navigate(`/products?q=${encodeURIComponent(searchTerm.trim())}`)
-    }
-  }
 
   useKeyPress('Escape', () => setMenuOpen(false))
 
@@ -64,18 +53,7 @@ export function Header() {
       <div className="shell header__main">
         <BrandMark />
 
-        <form className="search-field" onSubmit={handleSearch}>
-          <FiSearch />
-
-          <input
-            type="search"
-            placeholder="Search by product name or brand"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-
-          <kbd>⌘ K</kbd>
-        </form>
+        <SearchAutocomplete className="header__search" />
 
         <div className="header__actions">
           <ThemeToggle />

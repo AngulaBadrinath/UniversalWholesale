@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { FiPackage, FiCheck } from 'react-icons/fi'
 import { Price } from './Price'
 import { getProductImage } from '../../utils/productImage'
+import { roundCurrency } from '../../utils/formatCurrency'
 
 export function OrderItem({ item }) {
   if (!item) return null
@@ -31,20 +32,24 @@ export function OrderItem({ item }) {
     ''
 
   const quantity = Number(item.quantity ?? item.orderedQuantity ?? 1)
-  const sellingPrice = Number(
-    item.sellingPrice ??
-      item.price ??
-      (typeof rawProduct === 'object' ? rawProduct?.sellingPrice : 0) ??
-      0,
+  const sellingPrice = roundCurrency(
+    Number(
+      item.sellingPrice ??
+        item.price ??
+        (typeof rawProduct === 'object' ? rawProduct?.sellingPrice : 0) ??
+        0,
+    ),
   )
-  const mrp = Number(
-    item.mrp ?? (typeof rawProduct === 'object' ? rawProduct?.mrp : sellingPrice) ?? sellingPrice,
+  const mrp = roundCurrency(
+    Number(
+      item.mrp ?? (typeof rawProduct === 'object' ? rawProduct?.mrp : sellingPrice) ?? sellingPrice,
+    ),
   )
-  const discountAmount = Math.max(0, mrp - sellingPrice)
+  const discountAmount = Math.max(0, roundCurrency(mrp - sellingPrice))
   const discountPercent =
     item.discount ?? (mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0)
 
-  const total = Number(item.subtotal ?? quantity * sellingPrice)
+  const total = roundCurrency(Number(item.subtotal ?? quantity * sellingPrice))
 
   // 3. Image resolution using dedicated item snapshot
   const image = getProductImage(item)

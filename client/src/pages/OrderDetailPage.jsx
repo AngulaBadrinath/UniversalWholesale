@@ -6,16 +6,12 @@ import {
   FiCheck,
   FiDownload,
   FiRefreshCw,
-  FiMapPin,
-  FiPhone,
-  FiUser,
-  FiCreditCard,
 } from 'react-icons/fi'
 
 import { useOrder } from '../hooks/useOrders'
 import { useCart } from '../hooks/useCart'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Badge, Button, ErrorState, PageSkeleton, Price } from '../components/ui'
+import { Badge, Button, ErrorState, PageSkeleton } from '../components/ui'
 import { formatDisplayPhone } from '../utils/phone'
 import { OrderItem } from '../components/ui/OrderItem'
 import { OrderTimeline } from '../components/ui/OrderTimeline'
@@ -45,7 +41,7 @@ export function OrderDetailPage() {
         localStorage.removeItem('universal-wholesale-last-order')
         setTimeout(() => setShowSuccessBanner(false), 3500)
       }
-    } catch (e) {}
+    } catch {}
   }, [id])
 
   const cancelMutation = useMutation({

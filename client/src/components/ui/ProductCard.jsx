@@ -7,6 +7,7 @@ import { Badge } from './Badge'
 import { QuantitySelector } from './QuantitySelector'
 import { getProductImage } from '../../utils/productImage'
 import { useCart } from '../../hooks/useCart'
+import { formatCurrency, roundCurrency } from '../../utils/formatCurrency'
 
 export const ProductCard = memo(function ProductCard({
   product,
@@ -23,7 +24,7 @@ export const ProductCard = memo(function ProductCard({
   const outOfStock = stock <= 0
   const lowStock = stock > 0 && stock <= (lowStockThreshold || 10)
 
-  const discountAmount = Math.max(0, (mrp || sellingPrice) - sellingPrice)
+  const discountAmount = Math.max(0, roundCurrency((mrp || sellingPrice) - sellingPrice))
   const discountPercent = mrp && mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0
 
   const cartItemQuantity =
@@ -106,17 +107,17 @@ export const ProductCard = memo(function ProductCard({
           {mrp > sellingPrice && (
             <div className="product-card__mrp-row">
               <span className="product-card__mrp-label">MRP:</span>
-              <span className="product-card__mrp">${mrp.toFixed(2)}</span>
+              <span className="product-card__mrp">{formatCurrency(mrp)}</span>
             </div>
           )}
 
           <div className="product-card__price-row">
-            <span className="product-card__price">${sellingPrice.toFixed(2)}</span>
+            <span className="product-card__price">{formatCurrency(sellingPrice)}</span>
           </div>
 
           {discountAmount > 0 && (
             <div className="product-card__save-tag">
-              Save ${discountAmount.toFixed(2)} ({discountPercent}% OFF)
+              Save {formatCurrency(discountAmount)} ({discountPercent}% OFF)
             </div>
           )}
         </div>

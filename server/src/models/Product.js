@@ -1,5 +1,7 @@
 import mongoose from 'mongoose'
 
+import { roundCurrency } from '../utils/money.js'
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -91,6 +93,12 @@ const productSchema = new mongoose.Schema(
 )
 
 productSchema.pre('save', function (next) {
+  if (this.mrp != null) {
+    this.mrp = roundCurrency(this.mrp)
+  }
+  if (this.sellingPrice != null) {
+    this.sellingPrice = roundCurrency(this.sellingPrice)
+  }
   if (!this.slug) {
     this.slug = this.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + this.sku.toLowerCase()
   }

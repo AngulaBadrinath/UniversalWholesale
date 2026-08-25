@@ -2,6 +2,7 @@ import { Product } from '../models/Product.js'
 import { Category } from '../models/Category.js'
 import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
+import { searchSuggestions, searchProductIds } from '../utils/searchEngine.js'
 
 export const getProducts = asyncHandler(async (req, res) => {
   const { page = 1, limit = 20, category, brand, minPrice, maxPrice, minDiscount, inStock, sort, q } = req.query
@@ -21,8 +22,12 @@ export const getProducts = asyncHandler(async (req, res) => {
   if (minDiscount) query.discount = { $gte: Number(minDiscount) }
   if (inStock === 'true') query.stock = { $gt: 0 }
   if (inStock === 'false') query.stock = { $lte: 0 }
+
+  let rankedProductIds = null
   if (q) {
-    query.$text = { $search: q }
+    const searchResult = await searchProductIds(q)
+    rankedProductIds = searchResult.matchedProductIds
+    query._id = { $in: rankedProductIds }
   }
 
   const sortOptions = {
@@ -31,20 +36,41 @@ export const getProducts = asyncHandler(async (req, res) => {
     newest: { createdAt: -1 },
     discount: { discount: -1 },
   }
-  const sortBy = sortOptions[sort] || { createdAt: -1 }
+  const sortBy = sort ? sortOptions[sort] || { createdAt: -1 } : (q ? null : { createdAt: -1 })
+
+  let productsQuery = Product.find(query).populate('category', 'name slug icon tone')
+
+  if (sortBy) {
+    productsQuery = productsQuery.sort(sortBy)
+  }
 
   const [products, total] = await Promise.all([
-    Product.find(query)
-      .populate('category', 'name slug icon tone')
-      .sort(sortBy)
-      .skip((page - 1) * limit)
-      .limit(Number(limit)),
+    productsQuery.skip((page - 1) * limit).limit(Number(limit)),
     Product.countDocuments(query),
   ])
 
+  // If search query is present and no explicit custom sort was chosen, order by search relevance
+  let finalProducts = products
+  if (q && !sort && rankedProductIds) {
+    const idOrderMap = new Map(rankedProductIds.map((id, index) => [id, index]))
+    finalProducts = [...products].sort((a, b) => {
+      const orderA = idOrderMap.get(a._id.toString()) ?? 999999
+      const orderB = idOrderMap.get(b._id.toString()) ?? 999999
+      return orderA - orderB
+    })
+  }
+
   res.json({
     success: true,
-    data: { products, pagination: { page: Number(page), limit: Number(limit), total, pages: Math.ceil(total / limit) } },
+    data: {
+      products: finalProducts,
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
   })
 })
 
@@ -89,15 +115,17 @@ export const getFeaturedProducts = asyncHandler(async (req, res) => {
 
 export const getProductSuggestions = asyncHandler(async (req, res) => {
   const { q } = req.query
-  if (!q || q.length < 2) {
-    return res.json({ success: true, data: { suggestions: [] } })
-  }
-  const suggestions = await Product.find(
-    { $text: { $search: q }, isActive: true, isDeleted: false },
-    { score: { $meta: 'textScore' } },
-  )
-    .sort({ score: { $meta: 'textScore' } })
-    .limit(8)
-    .select('name brand weight sellingPrice mrp discount images')
-  res.json({ success: true, data: { suggestions } })
+  const result = await searchSuggestions(q, { limit: 6 })
+  res.json({
+    success: true,
+    data: {
+      query: result.query,
+      products: result.products,
+      categories: result.categories,
+      categoryIntent: result.categoryIntent,
+      totalMatches: result.totalMatches,
+      hasMore: result.hasMore,
+      suggestions: result.products,
+    },
+  })
 })

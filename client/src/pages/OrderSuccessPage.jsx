@@ -1,4 +1,4 @@
-import { Link, useLocation, Navigate } from 'react-router-dom'
+import { useLocation, Navigate } from 'react-router-dom'
 import {
   FiCheckCircle,
   FiPackage,
@@ -11,7 +11,7 @@ import {
 } from 'react-icons/fi'
 
 import { Button } from '../components/ui'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, roundCurrency } from '@/utils/formatCurrency'
 import { formatDisplayPhone } from '../utils/phone'
 
 import '../styles/pages/order-success.css'
@@ -168,7 +168,7 @@ export function OrderSuccessPage() {
                   {itemName} × {itemQty}
                 </span>
 
-                <span>{formatCurrency(itemPrice * itemQty)}</span>
+                <span>{formatCurrency(roundCurrency(itemPrice * itemQty))}</span>
               </div>
             )
           })}
