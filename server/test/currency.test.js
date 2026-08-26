@@ -165,10 +165,10 @@ describe('Phase 4A: Currency & Money Utility Tests', () => {
       assert.equal(result.success, false)
     })
 
-    it('rejects product where sellingPrice > mrp', () => {
+    it('accepts product where sellingPrice > mrp in three-state pricing model', () => {
       const result = createProductSchema.safeParse({
-        name: 'Invalid MRP Product',
-        description: 'Invalid mrp test',
+        name: 'Premium Price Product',
+        description: 'Valid price test where selling price exceeds MRP',
         images: ['https://example.com/test.jpg'],
         brand: 'Test Brand',
         category: '64b0f0f0f0f0f0f0f0f0f0f0',
@@ -177,7 +177,7 @@ describe('Phase 4A: Currency & Money Utility Tests', () => {
         sellingPrice: 105.49,
         sku: 'TEST-SKU-004',
       })
-      assert.equal(result.success, false)
+      assert.equal(result.success, true)
     })
   })
 })

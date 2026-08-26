@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { useSettingsStore } from './useSettingsStore'
-import { roundCurrency } from '../utils/formatCurrency'
+import { roundCurrency, getPricingState } from '../utils/formatCurrency'
 
 export const useCartStore = create(
   persist(
@@ -66,15 +66,11 @@ export const useCartStore = create(
 
       getDiscount: () => {
         const { items } = get()
-        const raw = items.reduce(
-          (sum, i) =>
-            sum +
-            ((Number(i.product.mrp) || Number(i.product.sellingPrice) || 0) -
-              (Number(i.product.sellingPrice) || 0)) *
-              i.quantity,
-          0,
-        )
-        return Math.max(0, roundCurrency(raw))
+        const raw = items.reduce((sum, i) => {
+          const pricing = getPricingState(i.product?.mrp, i.product?.sellingPrice)
+          return sum + (pricing.isDiscount ? pricing.savings * i.quantity : 0)
+        }, 0)
+        return roundCurrency(raw)
       },
 
       getDeliveryCharges: () => {

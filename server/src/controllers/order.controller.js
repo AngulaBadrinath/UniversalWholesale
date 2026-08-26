@@ -8,7 +8,7 @@ import { getAppSettings } from '../services/setting.service.js'
 import { config } from '../config/env.js'
 import { toE164 } from '../utils/phone.js'
 import { cleanUsZip } from '../utils/zip.js'
-import { roundCurrency, formatCurrency } from '../utils/money.js'
+import { roundCurrency, formatCurrency, getPricingState } from '../utils/money.js'
 
 function generateOrderNumber() {
   const date = new Date()
@@ -53,14 +53,13 @@ export const createOrder = asyncHandler(async (req, res) => {
       throw new AppError(`Insufficient stock for ${product.name}. Only ${product.stock} left.`, 400)
     }
 
+    const pricing = getPricingState(product.mrp, product.sellingPrice)
     const itemTotal = roundCurrency(product.sellingPrice * item.quantity)
-    const itemMrp = roundCurrency(product.mrp * item.quantity)
-    const itemDiscount =
-      product.discount ||
-      (product.mrp > product.sellingPrice ? Math.round(((product.mrp - product.sellingPrice) / product.mrp) * 100) : 0)
+    const itemSavings = pricing.isDiscount ? roundCurrency(pricing.savings * item.quantity) : 0
+    const itemDiscount = pricing.discountPercent
 
     subtotal = roundCurrency(subtotal + itemTotal)
-    discountAmount = roundCurrency(discountAmount + (itemMrp - itemTotal))
+    discountAmount = roundCurrency(discountAmount + itemSavings)
 
     const productImg =
       (Array.isArray(product.images) && product.images[0]) || product.image || ''

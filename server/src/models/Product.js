@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 
-import { roundCurrency } from '../utils/money.js'
+import { roundCurrency, getPricingState } from '../utils/money.js'
 
 const productSchema = new mongoose.Schema(
   {
@@ -102,9 +102,12 @@ productSchema.pre('save', function (next) {
   if (!this.slug) {
     this.slug = this.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + this.sku.toLowerCase()
   }
-  // Recalculate discount from mrp/sellingPrice if not explicitly set
-  if (this.mrp > this.sellingPrice && this.discount === 0) {
-    this.discount = Math.round(((this.mrp - this.sellingPrice) / this.mrp) * 100)
+  // Recalculate discount from mrp/sellingPrice using three-state model
+  const pricing = getPricingState(this.mrp, this.sellingPrice)
+  if (this.discount == null || this.discount === 0 || !this.isModified('discount')) {
+    this.discount = pricing.discountPercent
+  } else if (!pricing.isDiscount) {
+    this.discount = 0
   }
   next()
 })

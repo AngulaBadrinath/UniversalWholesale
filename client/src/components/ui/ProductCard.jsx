@@ -7,7 +7,7 @@ import { Badge } from './Badge'
 import { QuantitySelector } from './QuantitySelector'
 import { getProductImage } from '../../utils/productImage'
 import { useCart } from '../../hooks/useCart'
-import { formatCurrency, roundCurrency } from '../../utils/formatCurrency'
+import { formatCurrency, getPricingState } from '../../utils/formatCurrency'
 
 export const ProductCard = memo(function ProductCard({
   product,
@@ -24,8 +24,7 @@ export const ProductCard = memo(function ProductCard({
   const outOfStock = stock <= 0
   const lowStock = stock > 0 && stock <= (lowStockThreshold || 10)
 
-  const discountAmount = Math.max(0, roundCurrency((mrp || sellingPrice) - sellingPrice))
-  const discountPercent = mrp && mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0
+  const pricing = getPricingState(mrp, sellingPrice)
 
   const cartItemQuantity =
     propQuantity !== undefined
@@ -73,9 +72,9 @@ export const ProductCard = memo(function ProductCard({
           <Badge className="product-card__badge product-card__badge--low">Low Stock</Badge>
         )}
 
-        {!outOfStock && discountPercent > 0 && (
+        {!outOfStock && pricing.isDiscount && pricing.discountPercent > 0 && (
           <Badge className="product-card__badge product-card__badge--discount">
-            {discountPercent}% OFF
+            {pricing.discountPercent}% OFF
           </Badge>
         )}
       </div>
@@ -104,7 +103,7 @@ export const ProductCard = memo(function ProductCard({
         )}
 
         <div className="product-card__pricing-stack">
-          {mrp > sellingPrice && (
+          {pricing.isDiscount && (
             <div className="product-card__mrp-row">
               <span className="product-card__mrp-label">MRP:</span>
               <span className="product-card__mrp">{formatCurrency(mrp)}</span>
@@ -115,9 +114,9 @@ export const ProductCard = memo(function ProductCard({
             <span className="product-card__price">{formatCurrency(sellingPrice)}</span>
           </div>
 
-          {discountAmount > 0 && (
+          {pricing.isDiscount && pricing.savings > 0 && (
             <div className="product-card__save-tag">
-              Save {formatCurrency(discountAmount)} ({discountPercent}% OFF)
+              Save {pricing.formattedSavings} ({pricing.formattedDiscount})
             </div>
           )}
         </div>

@@ -23,7 +23,7 @@ import {
 } from '../components/ui'
 
 import { getProductImage } from '../utils/productImage'
-import { formatCurrency, roundCurrency } from '../utils/formatCurrency'
+import { formatCurrency, getPricingState } from '../utils/formatCurrency'
 import '../styles/pages/product-detail.css'
 
 export function ProductDetailPage() {
@@ -53,11 +53,7 @@ export function ProductDetailPage() {
 
   const lowStock = product.stock > 0 && product.stock <= (product.lowStockThreshold || 10)
 
-  const savings = Math.max(0, roundCurrency((product.mrp || product.sellingPrice) - product.sellingPrice))
-  const discountPercent =
-    product.mrp && product.mrp > product.sellingPrice
-      ? Math.round((savings / product.mrp) * 100)
-      : 0
+  const pricing = getPricingState(product?.mrp, product?.sellingPrice)
 
   const handleAddToCart = () => {
     if (quantity === 0) {
@@ -130,7 +126,7 @@ export function ProductDetailPage() {
           </div>
 
           <div className="price-card">
-            {product.mrp > product.sellingPrice && (
+            {pricing.isDiscount && (
               <div className="price-card__mrp-line">
                 <span className="price-card__mrp-label">MRP:</span>
                 <span className="price-card__mrp-amount">{formatCurrency(product.mrp)}</span>
@@ -139,9 +135,9 @@ export function ProductDetailPage() {
 
             <div className="price-card__selling-line">
               <span className="price-card__selling-amount">{formatCurrency(product.sellingPrice)}</span>
-              {savings > 0 && (
+              {pricing.isDiscount && pricing.savings > 0 && (
                 <span className="price-card__savings-badge">
-                  Save {formatCurrency(savings)} {discountPercent > 0 ? `(${discountPercent}% OFF)` : ''}
+                  Save {pricing.formattedSavings} ({pricing.formattedDiscount})
                 </span>
               )}
             </div>

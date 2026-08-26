@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { FiPackage, FiCheck } from 'react-icons/fi'
 import { Price } from './Price'
 import { getProductImage } from '../../utils/productImage'
-import { roundCurrency } from '../../utils/formatCurrency'
+import { roundCurrency, getPricingState } from '../../utils/formatCurrency'
 
 export function OrderItem({ item }) {
   if (!item) return null
@@ -23,15 +23,9 @@ export function OrderItem({ item }) {
   // 2. Immutable Order Snapshot values with resilient fallbacks
   const name = item.name || (typeof rawProduct === 'object' ? rawProduct?.name : '') || 'Product'
   const brand = item.brand || (typeof rawProduct === 'object' ? rawProduct?.brand : '') || ''
+  const weight = item.weight || item.packSize || item.unit || ''
   const sku = item.sku || (typeof rawProduct === 'object' ? rawProduct?.sku : '') || ''
-  const weight =
-    item.weight ||
-    item.packSize ||
-    item.unit ||
-    (typeof rawProduct === 'object' ? rawProduct?.weight : '') ||
-    ''
-
-  const quantity = Number(item.quantity ?? item.orderedQuantity ?? 1)
+  const quantity = Math.max(1, Number(item.quantity ?? item.orderedQuantity ?? 1))
   const sellingPrice = roundCurrency(
     Number(
       item.sellingPrice ??
@@ -45,9 +39,10 @@ export function OrderItem({ item }) {
       item.mrp ?? (typeof rawProduct === 'object' ? rawProduct?.mrp : sellingPrice) ?? sellingPrice,
     ),
   )
-  const discountAmount = Math.max(0, roundCurrency(mrp - sellingPrice))
-  const discountPercent =
-    item.discount ?? (mrp > sellingPrice ? Math.round((discountAmount / mrp) * 100) : 0)
+  const pricing = getPricingState(mrp, sellingPrice)
+  const discountPercent = pricing.isDiscount
+    ? (item.discount ?? pricing.discountPercent)
+    : 0
 
   const total = roundCurrency(Number(item.subtotal ?? quantity * sellingPrice))
 

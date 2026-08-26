@@ -10,7 +10,7 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateCryptoToken, hashCryptoToken } from "../utils/tokens.js";
 import { uploadCategoryIcon } from "../services/cloudinary.service.js";
-import { roundCurrency } from "../utils/money.js";
+import { roundCurrency, getPricingState } from "../utils/money.js";
 import { invalidateSearchIndex } from "../utils/searchEngine.js";
 
 // ─── Dashboard ───────────────────────────────────────────────
@@ -193,9 +193,8 @@ export const createProduct = asyncHandler(async (req, res) => {
     data.sellingPrice = roundCurrency(data.sellingPrice);
   }
 
-  data.discount =
-    data.discount ??
-    Math.max(0, Math.round(((data.mrp - data.sellingPrice) / data.mrp) * 100));
+  const pricing = getPricingState(data.mrp, data.sellingPrice);
+  data.discount = data.discount ?? pricing.discountPercent;
 
   if (!data.sku) {
     data.sku = "SKU-" + Date.now().toString().slice(-6);
@@ -212,11 +211,17 @@ export const createProduct = asyncHandler(async (req, res) => {
 
 export const updateProduct = asyncHandler(async (req, res) => {
   const data = { ...req.body };
-  if (data.mrp !== undefined) {
-    data.mrp = roundCurrency(data.mrp);
-  }
-  if (data.sellingPrice !== undefined) {
-    data.sellingPrice = roundCurrency(data.sellingPrice);
+  if (data.mrp !== undefined || data.sellingPrice !== undefined) {
+    if (data.mrp !== undefined) data.mrp = roundCurrency(data.mrp);
+    if (data.sellingPrice !== undefined) data.sellingPrice = roundCurrency(data.sellingPrice);
+    if (data.discount === undefined) {
+      const existing = await Product.findById(req.params.id);
+      if (existing) {
+        const mrp = data.mrp !== undefined ? data.mrp : existing.mrp;
+        const sp = data.sellingPrice !== undefined ? data.sellingPrice : existing.sellingPrice;
+        data.discount = getPricingState(mrp, sp).discountPercent;
+      }
+    }
   }
   const product = await Product.findByIdAndUpdate(req.params.id, data, {
     new: true,

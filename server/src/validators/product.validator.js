@@ -26,10 +26,6 @@ export const createProductSchema = z
     sku: z.string().min(1).max(60),
     isFeatured: z.boolean().optional().default(false),
     tags: z.array(z.string()).optional().default([]),
-  })
-  .refine((data) => data.sellingPrice <= data.mrp, {
-    message: "Selling price cannot exceed MRP",
-    path: ["sellingPrice"],
   });
 
 export const updateProductSchema = z
@@ -48,19 +44,7 @@ export const updateProductSchema = z
     sku: z.string().min(1).max(60).optional(),
     isFeatured: z.boolean().optional(),
     tags: z.array(z.string()).optional(),
-  })
-  .refine(
-    (data) => {
-      if (data.sellingPrice !== undefined && data.mrp !== undefined) {
-        return data.sellingPrice <= data.mrp;
-      }
-      return true;
-    },
-    {
-      message: "Selling price cannot exceed MRP",
-      path: ["sellingPrice"],
-    }
-  );
+  });
 
 export const productQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

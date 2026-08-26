@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiImage, FiSave, FiUpload, FiX } from 'react-icons/fi'
+import { FiAlertCircle, FiImage, FiSave, FiUpload, FiX } from 'react-icons/fi'
 
 import { Button, Input } from '../../ui'
 import { useProductForm } from '../../../hooks/admin/useProductForm'
@@ -15,6 +15,15 @@ export function ProductForm({ product, onSubmit, onCancel }) {
     watch,
     formState: { errors, isSubmitting },
   } = useProductForm(product)
+
+  const mrpVal = watch('mrp')
+  const sellingPriceVal = watch('sellingPrice')
+  const isPremiumPrice =
+    mrpVal !== '' &&
+    sellingPriceVal !== '' &&
+    mrpVal != null &&
+    sellingPriceVal != null &&
+    Number(sellingPriceVal) > Number(mrpVal)
 
   const fileInputRef = useRef(null)
 
@@ -166,6 +175,29 @@ export function ProductForm({ product, onSubmit, onCancel }) {
               {...register('sku')}
             />
           </div>
+
+          {isPremiumPrice && (
+            <div
+              className="admin-pricing-notice"
+              role="status"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.6rem',
+                padding: '0.65rem 0.9rem',
+                borderRadius: '8px',
+                background: 'rgba(234, 179, 8, 0.12)',
+                border: '1px solid rgba(234, 179, 8, 0.35)',
+                color: '#92400e',
+                fontSize: '0.82rem',
+                lineHeight: '1.4',
+                marginBottom: '1rem',
+              }}
+            >
+              <FiAlertCircle style={{ flexShrink: 0, color: '#d97706', fontSize: '1.05rem' }} />
+              <span>Selling price is above the reference price. No discount will be shown to customers.</span>
+            </div>
+          )}
 
           <div className="field">
             <label className="field__label">Description</label>
