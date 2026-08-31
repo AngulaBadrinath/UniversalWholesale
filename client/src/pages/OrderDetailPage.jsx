@@ -6,12 +6,14 @@ import {
   FiCheck,
   FiDownload,
   FiRefreshCw,
+  FiZoomIn,
+  FiExternalLink,
 } from 'react-icons/fi'
 
 import { useOrder } from '../hooks/useOrders'
 import { useCart } from '../hooks/useCart'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Badge, Button, ErrorState, PageSkeleton } from '../components/ui'
+import { Badge, Button, ErrorState, PageSkeleton, Modal } from '../components/ui'
 import { formatDisplayPhone } from '../utils/phone'
 import { OrderItem } from '../components/ui/OrderItem'
 import { OrderTimeline } from '../components/ui/OrderTimeline'
@@ -23,11 +25,10 @@ import '../styles/pages/order-detail.css'
 export function OrderDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const queryClient = useQueryClient()
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   const { addItem, clearCart } = useCart()
-  const queryClient = useQueryClient()
-  const [cancelReason, setCancelReason] = useState('')
-  const [showCancel, setShowCancel] = useState(false)
 
   const { data, isLoading, isError, refetch } = useOrder(id)
 
@@ -240,6 +241,65 @@ export function OrderDetailPage() {
                 <p>
                   <strong>Delivery Notes:</strong> {order.shippingAddress.deliveryNotes}
                 </p>
+              )}
+
+              {order.deliveryImageUrl && (
+                <div style={{ marginTop: '12px' }}>
+                  <p><strong>Reference Image:</strong></p>
+                  <div
+                    className="admin-delivery-image-thumbnail-container"
+                    style={{ marginTop: '6px', maxWidth: '200px' }}
+                    onClick={() => setLightboxOpen(true)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setLightboxOpen(true)
+                      }
+                    }}
+                    aria-label="View full delivery reference image"
+                  >
+                    <img
+                      src={order.deliveryImageUrl}
+                      alt="Delivery reference"
+                      className="admin-delivery-image-thumbnail"
+                      loading="lazy"
+                    />
+                    <div className="admin-delivery-image-overlay">
+                      <FiZoomIn aria-hidden="true" />
+                      <span>Click to view full image</span>
+                    </div>
+                  </div>
+
+                  <Modal
+                    open={lightboxOpen}
+                    onClose={() => setLightboxOpen(false)}
+                    title="Delivery Reference Image"
+                    size="lg"
+                  >
+                    <div className="admin-lightbox-content">
+                      <div className="admin-lightbox-image-wrap">
+                        <img
+                          src={order.deliveryImageUrl}
+                          alt="Delivery reference full view"
+                          className="admin-lightbox-image"
+                        />
+                      </div>
+                      <div className="admin-lightbox-footer">
+                        <a
+                          href={order.deliveryImageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="button button--ghost button--sm"
+                        >
+                          <FiExternalLink aria-hidden="true" />
+                          <span>Open in new tab</span>
+                        </a>
+                      </div>
+                    </div>
+                  </Modal>
+                </div>
               )}
             </section>
 

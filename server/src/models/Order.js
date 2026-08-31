@@ -129,6 +129,14 @@ const orderSchema = new mongoose.Schema(
     cancelledAt: Date,
     cancelReason: String,
     notes: String,
+    deliveryImageUrl: {
+      type: String,
+      default: null,
+    },
+    deliveryImagePublicId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true },
 )

@@ -9,6 +9,8 @@ import { config } from '../config/env.js'
 import { toE164 } from '../utils/phone.js'
 import { cleanUsZip } from '../utils/zip.js'
 import { roundCurrency, formatCurrency, getPricingState } from '../utils/money.js'
+import { uploadDeliveryReferenceImage, deleteDeliveryReferenceImage } from '../services/cloudinary.service.js'
+import { validateDeliveryImage } from '../validators/order.validator.js'
 
 function generateOrderNumber() {
   const date = new Date()
@@ -18,7 +20,14 @@ function generateOrderNumber() {
 }
 
 export const createOrder = asyncHandler(async (req, res) => {
-  const { items, shippingAddress, location, notes } = req.body
+  const { items, shippingAddress, location, notes, deliveryImage } = req.body
+
+  if (deliveryImage) {
+    const imgValidation = validateDeliveryImage(deliveryImage)
+    if (!imgValidation.valid) {
+      throw new AppError(imgValidation.error || 'Please upload a valid JPG, PNG, or WEBP image under 5 MB.', 400)
+    }
+  }
 
   const canonicalShippingAddress = {
     ...shippingAddress,
@@ -96,6 +105,22 @@ export const createOrder = asyncHandler(async (req, res) => {
   const tax = 0
   const grandTotal = roundCurrency(subtotal + deliveryCharges)
 
+  const orderNumber = generateOrderNumber()
+
+  // Optional Cloudinary delivery reference image upload
+  let deliveryImageUrl = null
+  let deliveryImagePublicId = null
+  if (deliveryImage) {
+    try {
+      const uploadResult = await uploadDeliveryReferenceImage(deliveryImage, orderNumber)
+      deliveryImageUrl = uploadResult.secure_url
+      deliveryImagePublicId = uploadResult.public_id
+    } catch (uploadErr) {
+      console.error('[ORDER] Cloudinary delivery reference upload error:', uploadErr.message)
+      throw new AppError("We couldn't upload the reference image. Please try again.", 500)
+    }
+  }
+
   const reservedItems = []
   let order
   try {
@@ -112,7 +137,7 @@ export const createOrder = asyncHandler(async (req, res) => {
     }
 
     order = await Order.create({
-      orderNumber: generateOrderNumber(),
+      orderNumber,
       user: req.user._id,
       items: orderItems,
       subtotal,
@@ -127,11 +152,16 @@ export const createOrder = asyncHandler(async (req, res) => {
       status: ORDER_STATUS.PENDING,
       statusHistory: [{ status: ORDER_STATUS.PENDING, note: 'Order placed' }],
       notes,
+      deliveryImageUrl,
+      deliveryImagePublicId,
     })
   } catch (error) {
     await Promise.all(
       reservedItems.map((item) => Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })),
     )
+    if (deliveryImagePublicId) {
+      await deleteDeliveryReferenceImage(deliveryImagePublicId)
+    }
     throw error
   }
 

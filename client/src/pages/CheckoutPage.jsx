@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiArrowLeft, FiCheck, FiNavigation } from 'react-icons/fi'
+import { FiArrowLeft, FiCheck, FiNavigation, FiPaperclip, FiX } from 'react-icons/fi'
 import { useCart } from '../hooks/useCart'
 import { useCreateOrder } from '../hooks/useOrders'
 import { useAuthStore } from '../stores/useAuthStore'
@@ -36,6 +36,14 @@ const FIELD_ORDER = [
   'pincode',
   'country',
 ]
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
+}
 
 function validateField(name, value) {
   const v = (value || '').trim()
@@ -99,6 +107,72 @@ export function CheckoutPage() {
   })
   const [errors, setErrors] = useState({})
   const fieldRefs = useRef({})
+  const fileInputRef = useRef(null)
+
+  // Delivery reference image state (V1: one image, optional)
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [imagePreview, setImagePreview] = useState(null)
+  const [imageBase64, setImageBase64] = useState(null)
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview)
+      }
+    }
+  }, [imagePreview])
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type.toLowerCase())) {
+      toast.error('Please upload a JPG, PNG, or WEBP image.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    const maxSizeBytes = 5 * 1024 * 1024 // 5 MB
+    if (file.size > maxSizeBytes) {
+      toast.error('Image size must be 5 MB or smaller.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview)
+    }
+
+    const localPreviewUrl = URL.createObjectURL(file)
+    setImagePreview(localPreviewUrl)
+    setSelectedImage({
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    })
+
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      setImageBase64(reader.result)
+    }
+    reader.onerror = () => {
+      toast.error('Failed to process reference image.')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleRemoveImage = () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview)
+    }
+    setImagePreview(null)
+    setSelectedImage(null)
+    setImageBase64(null)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
 
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -265,6 +339,7 @@ export function CheckoutPage() {
         location: location || {},
 
         notes: form.deliveryNotes,
+        deliveryImage: imageBase64 || null,
       })
       
 
@@ -512,13 +587,78 @@ export function CheckoutPage() {
                 />
               </div>
 
-              <Input
-                label="Delivery Notes"
-                name="deliveryNotes"
-                value={form.deliveryNotes}
-                onChange={handleChange}
-                placeholder="Leave any instructions for delivery."
-              />
+              <div className="delivery-notes-wrapper">
+                <Input
+                  label="Delivery Notes"
+                  name="deliveryNotes"
+                  value={form.deliveryNotes}
+                  onChange={handleChange}
+                  placeholder="Leave any instructions for delivery."
+                />
+
+                {/* Hidden File Input */}
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleImageSelect}
+                  accept="image/jpeg,image/png,image/webp"
+                  style={{ display: 'none' }}
+                  aria-label="Upload reference image"
+                  id="delivery-image-input"
+                />
+
+                {!imagePreview ? (
+                  <div className="delivery-image-trigger-wrap">
+                    <button
+                      type="button"
+                      className="delivery-image-trigger-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <FiPaperclip aria-hidden="true" />
+                      <span>Add reference image (Optional)</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="delivery-image-preview-card">
+                    <div className="delivery-image-preview-card__thumb-wrap">
+                      <img
+                        src={imagePreview}
+                        alt="Delivery reference preview"
+                        className="delivery-image-preview-card__thumb"
+                      />
+                    </div>
+                    <div className="delivery-image-preview-card__info">
+                      <span className="delivery-image-preview-card__name" title={selectedImage?.name}>
+                        {selectedImage?.name}
+                      </span>
+                      <span className="delivery-image-preview-card__size">
+                        {formatFileSize(selectedImage?.size)}
+                      </span>
+                    </div>
+                    <div className="delivery-image-preview-card__actions">
+                      <button
+                        type="button"
+                        className="delivery-image-preview-card__replace-btn"
+                        onClick={() => fileInputRef.current?.click()}
+                        title="Replace reference image"
+                        aria-label="Replace reference image"
+                      >
+                        <FiPaperclip aria-hidden="true" />
+                        <span>Replace</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="delivery-image-preview-card__remove-btn"
+                        onClick={handleRemoveImage}
+                        title="Remove reference image"
+                        aria-label="Remove reference image"
+                      >
+                        <FiX aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </section>
 

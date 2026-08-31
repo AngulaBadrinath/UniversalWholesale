@@ -28,6 +28,36 @@ export const locationSchema = z.object({
   address: z.string().max(500).optional().default(''),
 })
 
+export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
+
+export function validateDeliveryImage(source) {
+  if (!source) return { valid: true }
+
+  if (typeof source !== 'string') {
+    return { valid: false, error: 'Invalid image format.' }
+  }
+
+  // Must be a data URI: data:image/xxx;base64,...
+  const match = source.match(/^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/)
+  if (!match) {
+    return { valid: false, error: 'Please upload a JPG, PNG, or WEBP image.' }
+  }
+
+  const mimeType = match[1].toLowerCase()
+  if (!ALLOWED_IMAGE_MIME_TYPES.includes(mimeType)) {
+    return { valid: false, error: 'Please upload a JPG, PNG, or WEBP image.' }
+  }
+
+  const base64Data = match[2]
+  const byteSize = Math.floor((base64Data.length * 3) / 4)
+  if (byteSize > MAX_IMAGE_SIZE_BYTES) {
+    return { valid: false, error: 'Image size must be 5 MB or smaller.' }
+  }
+
+  return { valid: true, mimeType, byteSize }
+}
+
 export const createOrderSchema = z.object({
   items: z
     .array(
@@ -40,6 +70,20 @@ export const createOrderSchema = z.object({
   shippingAddress: addressSchema,
   location: locationSchema.optional(),
   notes: z.string().max(500).optional().default(''),
+  deliveryImage: z
+    .union([z.string(), z.null()])
+    .optional()
+    .refine(
+      (val) => {
+        if (!val) return true
+        const result = validateDeliveryImage(val)
+        return result.valid
+      },
+      (val) => {
+        const result = validateDeliveryImage(val)
+        return { message: result.error || 'Please upload a valid JPG, PNG, or WEBP image under 5 MB.' }
+      },
+    ),
 })
 
 export const cancelOrderSchema = z.object({

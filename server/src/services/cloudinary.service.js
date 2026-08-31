@@ -43,4 +43,50 @@ export async function uploadCategoryIcon(source, slug) {
   }
 }
 
+/**
+ * Uploads a delivery reference image to Cloudinary (folder: 'orders/delivery-references').
+ * @param {string} source - Base64 data URI, remote URL, or local file path
+ * @param {string} [orderIdentifier] - Optional order number or identifier for tracking
+ * @returns {Promise<{ secure_url: string, public_id: string }>} Cloudinary upload result
+ */
+export async function uploadDeliveryReferenceImage(source, orderIdentifier) {
+  if (!source) {
+    throw new Error('Image source is required for upload')
+  }
+
+  const randomSuffix = Math.random().toString(36).substring(2, 8)
+  const cleanId = orderIdentifier
+    ? `${orderIdentifier.toLowerCase().replace(/[^a-z0-9_-]/g, '_')}_${Date.now()}_${randomSuffix}`
+    : `deliv_${Date.now()}_${randomSuffix}`
+
+  const res = await cloudinary.uploader.upload(source, {
+    folder: 'orders/delivery-references',
+    public_id: cleanId,
+    overwrite: true,
+    resource_type: 'image',
+  })
+
+  return {
+    secure_url: res.secure_url,
+    public_id: res.public_id,
+  }
+}
+
+/**
+ * Best-effort deletion of a delivery reference image from Cloudinary.
+ * Used for rollbacks when order creation fails after image upload.
+ * @param {string} publicId - Cloudinary public_id
+ * @returns {Promise<boolean>} Whether deletion succeeded
+ */
+export async function deleteDeliveryReferenceImage(publicId) {
+  if (!publicId) return false
+  try {
+    const res = await cloudinary.uploader.destroy(publicId, { resource_type: 'image' })
+    return res.result === 'ok'
+  } catch (error) {
+    console.warn('[CLOUDINARY] Failed to cleanup delivery reference image:', publicId, error.message)
+    return false
+  }
+}
+
 export { cloudinary }
