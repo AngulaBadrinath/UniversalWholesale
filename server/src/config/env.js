@@ -39,7 +39,7 @@ export const config = {
   },
   resend: {
     apiKey: process.env.RESEND_API_KEY,
-    from: process.env.EMAIL_FROM || 'Universal Wholesale <noreply@universalwholesale.com>',
+    from: process.env.EMAIL_FROM || 'Superstar Distributors <noreply@universalwholesale.com>',
   },
   whatsapp: {
     provider: process.env.WHATSAPP_PROVIDER || 'cloud',

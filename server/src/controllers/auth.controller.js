@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { generateAccessToken, generateRefreshToken, generateCryptoToken, hashCryptoToken } from '../utils/tokens.js'
 import { config } from '../config/env.js'
+import { BRAND } from '../config/brand.js'
 import { NotificationService } from '../services/notification.service.js'
 import { toE164 } from '../utils/phone.js'
 
@@ -45,13 +46,13 @@ export const register = asyncHandler(async (req, res) => {
     recipientEmail: user.email,
     recipientPhone: user.phone,
     channels: { email: {}, whatsapp: {} },
-    subject: 'Welcome to Universal Wholesale! 🎉',
+    subject: `Welcome to ${BRAND.name}! 🎉`,
     content: `Welcome ${user.name}! Your account has been created successfully.`,
     payload: {
       name: user.name,
       emailType: 'welcome',
       templateName: 'welcome',
-      body: `👋 Welcome to Universal Wholesale\nHi ${user.name}\nYour account has been created successfully.\nHappy Shopping!`,
+      body: `👋 Welcome to ${BRAND.name}\nHi ${user.name}\nYour account has been created successfully.\nHappy Shopping!`,
     },
   })
 
@@ -125,6 +126,10 @@ export const refresh = asyncHandler(async (req, res) => {
     throw new AppError('Invalid or expired refresh token', 401)
   }
 
+  if (decoded.type !== 'refresh') {
+    throw new AppError('Invalid refresh token', 401)
+  }
+
   const user = await User.findById(decoded.id)
   if (!user || user.refreshToken !== refreshToken) {
     throw new AppError('Invalid refresh token', 401)
@@ -167,14 +172,15 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   user.passwordResetExpires = Date.now() + 30 * 60 * 1000
   await user.save()
 
-  const resetUrl = `${config.clientUrl}/reset-password?token=${token}`
+  const clientBaseUrl = (config.clientUrl || 'http://localhost:5173').split(',')[0].trim()
+  const resetUrl = `${clientBaseUrl}/reset-password?token=${token}`
 
   await NotificationService.send({
     type: 'password_reset',
     recipient: user._id,
     recipientEmail: user.email,
     channels: { email: {} },
-    subject: 'Reset your Universal Wholesale password',
+    subject: `Reset your ${BRAND.name} password`,
     content: '',
     payload: {
       name: user.name,

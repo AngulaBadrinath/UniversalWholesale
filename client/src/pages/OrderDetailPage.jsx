@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 import {
   FiArrowLeft,
@@ -19,6 +20,7 @@ import { OrderItem } from '../components/ui/OrderItem'
 import { OrderTimeline } from '../components/ui/OrderTimeline'
 import { ordersApi } from '../services/api'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { BRAND } from '../config/brand'
 import { STATUS_LABELS, STATUS_STEPS } from '../constants/orderStatus'
 import '../styles/pages/order-detail.css'
 
@@ -27,6 +29,8 @@ export function OrderDetailPage() {
   const { id } = useParams()
   const queryClient = useQueryClient()
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [showCancel, setShowCancel] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
 
   const { addItem, clearCart } = useCart()
 
@@ -42,12 +46,20 @@ export function OrderDetailPage() {
         localStorage.removeItem('universal-wholesale-last-order')
         setTimeout(() => setShowSuccessBanner(false), 3500)
       }
-    } catch {}
+    } catch {
+      /* ignore malformed storage */
+    }
   }, [id])
 
   const cancelMutation = useMutation({
     mutationFn: (reason) => ordersApi.cancel(id, reason),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    onSuccess: () => {
+      setShowCancel(false)
+      setCancelReason('')
+      toast.success('Order cancelled')
+      queryClient.invalidateQueries({ queryKey: ['orders'] })
+      queryClient.invalidateQueries({ queryKey: ['order', id] })
+    },
     onError: (err) => toast.error(err.message || 'Unable to cancel order. Please try again.'),
   })
 
@@ -179,7 +191,7 @@ export function OrderDetailPage() {
         {/* Invoice Header (Visible only while printing) */}
 
         <div className="invoice-header">
-          <h1>Universal Wholesale</h1>
+          <h1>{BRAND.name}</h1>
 
           <p>Wholesale Order Invoice</p>
 
@@ -427,7 +439,7 @@ export function OrderDetailPage() {
         {/* Invoice Footer (Visible only while printing) */}
 
         <div className="invoice-footer">
-          <p>Thank you for choosing Universal Wholesale.</p>
+          <p>Thank you for choosing {BRAND.name}.</p>
 
           <p>This invoice was generated electronically.</p>
         </div>

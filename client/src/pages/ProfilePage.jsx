@@ -208,7 +208,7 @@ export function ProfilePage() {
         </form>
       </div>
 
-      <p className="mt-8 text-center text-xs text-gray-500">Universal Wholesale • Version 1.0.0</p>
+      <p className="mt-8 text-center text-xs text-gray-500">Superstar Distributors • Version 1.0.0</p>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { PlaceholderPage } from '../components/ui/PlaceholderPage'
+import { BRAND } from '../config/brand'
 
 const pageConfig = {
   account: {
@@ -15,7 +16,7 @@ const pageConfig = {
   },
   signup: {
     title: 'Create account',
-    description: 'Join Universal Wholesale to place wholesale orders and track them easily.',
+    description: `Join ${BRAND.name} to place wholesale orders and track them easily.`,
   },
   products: {
     title: 'Products',

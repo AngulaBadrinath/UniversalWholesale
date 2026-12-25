@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fi'
 
 import { Button } from '../components/ui'
+import { BRAND } from '../config/brand'
 import { formatCurrency, roundCurrency } from '@/utils/formatCurrency'
 import { formatDisplayPhone } from '../utils/phone'
 
@@ -39,7 +40,7 @@ export function OrderSuccessPage() {
         <h1>Order Placed Successfully!</h1>
 
         <p>
-          Thank you for shopping with Universal Wholesale. Your order has been received and is being
+          Thank you for shopping with {BRAND.name}. Your order has been received and is being
           processed.
         </p>
       </section>

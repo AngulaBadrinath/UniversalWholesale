@@ -492,7 +492,7 @@ export function CheckoutPage() {
             <h2 className="checkout-card__title">📍 Delivery Address</h2>
 
             <p className="checkout-card__subtitle">
-              We'll use this address to deliver your wholesale order.
+              We&apos;ll use this address to deliver your wholesale order.
             </p>
 
             <div className="location-box">

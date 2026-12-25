@@ -344,13 +344,13 @@ export function ProductsPage() {
         </aside>
 
         {/* Products Main Column */}
-        <main className="products-main-content">
+        <div className="products-main-content">
           {/* Active Filter Chips */}
           {(activeFilterCount > 0 || q) && (
             <div className="active-filters-bar">
               {q && (
                 <span className="active-filter-pill">
-                  Search: "{q}"
+                  Search: &ldquo;{q}&rdquo;
                   <button type="button" onClick={() => handleFilterChange('q', '')}>
                     <FiX />
                   </button>
@@ -433,7 +433,7 @@ export function ProductsPage() {
               )}
             </>
           )}
-        </main>
+        </div>
       </div>
 
       {/* Mobile Slide-Over Drawer */}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { FiArrowUpRight, FiInstagram, FiLinkedin, FiMapPin, FiPhone, FiTwitter } from 'react-icons/fi'
 import { BrandMark } from '../ui/BrandMark'
+import { BRAND } from '../../config/brand'
 import { useSettingsStore } from '../../stores/useSettingsStore'
 
 const footerLinks = [
@@ -106,7 +107,7 @@ export function Footer() {
         </section>
       </div>
       <div className="shell footer__bottom">
-        <span>© {new Date().getFullYear()} {settings?.storeName || 'Universal Wholesale'}</span>
+        <span>© {new Date().getFullYear()} {settings?.storeName || BRAND.name}</span>
         <span>Wholesale ordering portal for local businesses.</span>
       </div>
     </footer>

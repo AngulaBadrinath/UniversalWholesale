@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { FiArrowRight, FiClock, FiMapPin, FiShield, FiStar, FiPhone, FiMail } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
 import { CategoryCard, SectionHeader, ProductCard } from '../components/ui'
+import { BRAND } from '../config/brand'
 import { useCategories } from '../hooks/useCategories'
 import { useFeaturedProducts, useProducts } from '../hooks/useProducts'
 
@@ -36,7 +37,7 @@ export function HomePage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            UNIVERSAL WHOLESALE
+            {BRAND.name.toUpperCase()}
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -112,15 +113,15 @@ export function HomePage() {
       <section className="promise-section" id="about">
         <div className="shell promise-section__grid">
           <div className="promise-section__visual" aria-hidden="true">
-            <span>UW</span>
+            <span>{BRAND.shortName}</span>
             <i>✦</i>
             <b>Wholesale ready</b>
           </div>
           <div className="promise-section__content">
-            <p className="eyebrow">ABOUT UNIVERSAL WHOLESALE</p>
+            <p className="eyebrow">ABOUT {BRAND.name.toUpperCase()}</p>
             <h2>A practical ordering system for local stores.</h2>
             <p>
-              Universal Wholesale supplies products to nearby retail customers with a simple catalog,
+              {BRAND.name} supplies products to nearby retail customers with a simple catalog,
               stable checkout, and a clear manual fulfillment workflow.
             </p>
             <div className="trust-grid">
@@ -197,7 +198,7 @@ export function HomePage() {
             <p className="eyebrow">CONTACT CTA</p>
             <h2>Ready to place a wholesale order?</h2>
             <p>
-              Call or email the Universal Wholesale team to discuss availability, stock updates, and
+              Call or email the {BRAND.name} team to discuss availability, stock updates, and
               delivery scheduling.
             </p>
           </div>

@@ -150,6 +150,8 @@ export const NotificationService = {
           subject: deliveryData.subject || subject,
           content: deliveryData.content || content,
           items: deliveryData.items,
+          resetUrl: deliveryData.resetUrl,
+          expiryMinutes: deliveryData.expiryMinutes,
         }
       } else {
         channelPayloads.whatsapp = {

@@ -6,12 +6,17 @@ import { ContactMessage } from "../models/ContactMessage.js";
 import { Notification } from "../models/Notification.js";
 import { NotificationService } from "../services/notification.service.js";
 import { config } from "../config/env.js";
+import { BRAND } from "../config/brand.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateCryptoToken, hashCryptoToken } from "../utils/tokens.js";
 import { uploadCategoryIcon } from "../services/cloudinary.service.js";
 import { roundCurrency, getPricingState } from "../utils/money.js";
 import { invalidateSearchIndex } from "../utils/searchEngine.js";
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 // ─── Dashboard ───────────────────────────────────────────────
 export const getDashboard = asyncHandler(async (req, res) => {
@@ -104,7 +109,7 @@ export const getDashboard = asyncHandler(async (req, res) => {
 export const getAdminProducts = asyncHandler(async (req, res) => {
   const { page = 1, limit = 20, q, category, lowStock, outOfStock } = req.query;
   const query = { isDeleted: false };
-  if (q) query.name = { $regex: q, $options: "i" };
+  if (q) query.name = { $regex: escapeRegex(q), $options: "i" };
   if (category) query.category = category;
   
   // Use $expr for field-to-field comparison (MongoDB 3.6+)
@@ -124,7 +129,7 @@ export const getAdminProducts = asyncHandler(async (req, res) => {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(Number(limit)),
-    Product.countDocuments(lowStock === "true" ? { isDeleted: false } : query),
+    Product.countDocuments(query),
   ]);
 
   res.json({
@@ -328,10 +333,11 @@ export const getAdminOrders = asyncHandler(async (req, res) => {
   const query = {};
   if (status) query.status = status;
   if (q) {
+    const safeQuery = escapeRegex(q);
     query.$or = [
-      { orderNumber: { $regex: q, $options: "i" } },
-      { "shippingAddress.ownerName": { $regex: q, $options: "i" } },
-      { "shippingAddress.businessName": { $regex: q, $options: "i" } },
+      { orderNumber: { $regex: safeQuery, $options: "i" } },
+      { "shippingAddress.ownerName": { $regex: safeQuery, $options: "i" } },
+      { "shippingAddress.businessName": { $regex: safeQuery, $options: "i" } },
     ];
   }
 
@@ -375,30 +381,51 @@ export const getAdminOrderById = asyncHandler(async (req, res) => {
 
 export const updateOrderStatus = asyncHandler(async (req, res) => {
   const { status, note } = req.body;
-  const order = await Order.findById(req.params.id);
-  if (!order) {
-    throw new AppError("Order not found", 404);
+  const updateFields = { status };
+  if (status === ORDER_STATUS.DELIVERED) {
+    updateFields.deliveredAt = new Date();
   }
-  if ([ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED].includes(order.status) && order.status !== status) {
+  if (status === ORDER_STATUS.CANCELLED) {
+    updateFields.cancelledAt = new Date();
+    updateFields.cancelReason = note;
+  }
+
+  const previousOrder = await Order.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      $or: [
+        { status: { $nin: [ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED] } },
+        { status },
+      ],
+    },
+    {
+      $set: updateFields,
+      $push: { statusHistory: { status, note, updatedBy: req.user._id } },
+    },
+    { new: false },
+  );
+
+  if (!previousOrder) {
+    const exists = await Order.exists({ _id: req.params.id });
+    if (!exists) {
+      throw new AppError("Order not found", 404);
+    }
     throw new AppError("A completed or cancelled order cannot be changed", 400);
   }
 
-  const isNewCancellation = status === ORDER_STATUS.CANCELLED && order.status !== ORDER_STATUS.CANCELLED;
-  order.status = status;
-  order.statusHistory.push({ status, note, updatedBy: req.user._id });
-  if (status === ORDER_STATUS.DELIVERED) {
-    order.deliveredAt = new Date();
-  }
-  if (status === ORDER_STATUS.CANCELLED) {
-    order.cancelledAt = new Date();
-    order.cancelReason = note;
-  }
-  await order.save();
+  const isNewCancellation =
+    status === ORDER_STATUS.CANCELLED &&
+    previousOrder.status !== ORDER_STATUS.CANCELLED;
+
   if (isNewCancellation) {
     await Promise.all(
-      order.items.map((item) => Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })),
+      previousOrder.items.map((item) =>
+        Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } }),
+      ),
     );
   }
+
+  const order = await Order.findById(req.params.id);
 
   const user = await User.findById(order.user);
   const nextStepMap = {
@@ -425,7 +452,7 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
       status,
       emailType: 'order_status_update',
       templateName: 'order_updates',
-      body: `📦 Universal Wholesale\nOrder ${order.orderNumber}\nStatus\n${status.toUpperCase()}\n${nextStep}\nThank you.`,
+      body: `📦 ${BRAND.name}\nOrder ${order.orderNumber}\nStatus\n${status.toUpperCase()}\n${nextStep}\nThank you.`,
     },
   });
 
@@ -464,10 +491,11 @@ export const getCustomers = asyncHandler(async (req, res) => {
   const { page = 1, limit = 20, q } = req.query;
   const query = { role: ROLES.CUSTOMER };
   if (q) {
+    const safeQuery = escapeRegex(q);
     query.$or = [
-      { name: { $regex: q, $options: "i" } },
-      { email: { $regex: q, $options: "i" } },
-      { phone: { $regex: q, $options: "i" } },
+      { name: { $regex: safeQuery, $options: "i" } },
+      { email: { $regex: safeQuery, $options: "i" } },
+      { phone: { $regex: safeQuery, $options: "i" } },
     ];
   }
 
@@ -480,19 +508,37 @@ export const getCustomers = asyncHandler(async (req, res) => {
     User.countDocuments(query),
   ]);
 
-  const customersWithStats = await Promise.all(
-    customers.map(async (customer) => {
-      const orders = await Order.find({ user: customer._id });
-      const totalSpent = orders
-        .filter((o) => o.status !== ORDER_STATUS.CANCELLED)
-        .reduce((sum, o) => sum + (o.grandTotal || 0), 0);
-      return {
-        ...customer.toObject(),
-        ordersCount: orders.length,
-        totalSpent: Math.round(totalSpent * 100) / 100,
-      };
-    }),
-  );
+  const customerIds = customers.map((c) => c._id);
+  const orderStats = customerIds.length
+    ? await Order.aggregate([
+        { $match: { user: { $in: customerIds } } },
+        {
+          $group: {
+            _id: "$user",
+            ordersCount: { $sum: 1 },
+            totalSpent: {
+              $sum: {
+                $cond: [
+                  { $ne: ["$status", ORDER_STATUS.CANCELLED] },
+                  { $ifNull: ["$grandTotal", 0] },
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ])
+    : [];
+
+  const statsMap = new Map(orderStats.map((s) => [s._id.toString(), s]));
+  const customersWithStats = customers.map((customer) => {
+    const stats = statsMap.get(customer._id.toString());
+    return {
+      ...customer.toObject(),
+      ordersCount: stats?.ordersCount || 0,
+      totalSpent: Math.round((stats?.totalSpent || 0) * 100) / 100,
+    };
+  });
 
   res.json({
     success: true,
@@ -561,6 +607,9 @@ export const resetCustomerPassword = asyncHandler(async (req, res) => {
   user.passwordResetExpires = Date.now() + 24 * 60 * 60 * 1000;
   await user.save();
 
+  const clientBaseUrl = (config.clientUrl || "http://localhost:5173").split(",")[0].trim();
+  const resetUrl = `${clientBaseUrl}/reset-password?token=${token}`;
+
   await NotificationService.send({
     type: "password_reset",
     recipient: user._id,
@@ -568,8 +617,12 @@ export const resetCustomerPassword = asyncHandler(async (req, res) => {
     recipientPhone: user.phone,
     channels: { email: {}, whatsapp: {} },
     subject: "Password reset requested by admin",
-    content: `Your Universal Wholesale password reset link is: ${token}. It expires in 24 hours.`,
-    payload: { name: user.name },
+    content: `Your ${BRAND.name} password reset link is: ${resetUrl}. It expires in 24 hours.`,
+    payload: {
+      name: user.name,
+      resetUrl,
+      expiryMinutes: 24 * 60,
+    },
   });
 
   res.json({

@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { config } from '../config/env.js'
+import { BRAND } from '../config/brand.js'
 import { Notification } from '../models/Notification.js'
 
 let resend = null
@@ -7,14 +8,14 @@ if (config.resend.apiKey) {
   resend = new Resend(config.resend.apiKey)
 }
 
-function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated', content = '' }) {
+export function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated', content = '', resetUrl = '#', expiryMinutes = 30 }) {
   const brandColor = '#0c831f'
   const base = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f6f7f9;">
       <div style="background: white; border-radius: 12px; overflow: hidden;">
         <div style="background: ${brandColor}; padding: 20px 24px; text-align: center;">
-          <h1 style="color: white; margin: 0; font-size: 22px;">Universal Wholesale</h1>
-          <p style="color: rgba(255,255,255,0.85); margin: 4px 0 0; font-size: 13px;">Wholesale ordering for local businesses</p>
+          <h1 style="color: white; margin: 0; font-size: 22px;">${BRAND.name}</h1>
+          <p style="color: rgba(255,255,255,0.85); margin: 4px 0 0; font-size: 13px;">${BRAND.tagline}</p>
         </div>
         <div style="padding: 24px;">
   `
@@ -23,7 +24,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
   if (type === 'welcome') {
     body = `
       <p>Hi <strong>${name}</strong>,</p>
-      <h2 style="color:${brandColor}; margin-top: 0;">Welcome to Universal Wholesale</h2>
+      <h2 style="color:${brandColor}; margin-top: 0;">Welcome to ${BRAND.name}</h2>
       <p>Your account has been successfully created.</p>
       <p>You can now:</p>
       <ul>
@@ -32,7 +33,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
         <li>Track Orders</li>
         <li>Manage Addresses</li>
       </ul>
-      <p>Thank you for choosing Universal Wholesale.</p>
+      <p>Thank you for choosing ${BRAND.name}.</p>
     `
   } else if (type === 'order_placed') {
     const itemsList = items ? items.split(',').map(item => `<li>${item.trim()}</li>`).join('') : ''
@@ -105,16 +106,16 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
   } else if (type === 'daily_sales_summary') {
     body = `<p>Daily sales summary: <strong>${amount}</strong> in revenue.</p>`
   } else if (type === 'password_reset') {
-    const resetUrl = payload?.resetUrl || '#'
-    const expiryMinutes = payload?.expiryMinutes || 30
+    const safeResetUrl = resetUrl || '#'
+    const safeExpiryMinutes = expiryMinutes || 30
     body = `
       <p>Hi <strong>${name}</strong>,</p>
       <h2 style="color:${brandColor}; margin-top: 0;">Reset Your Password</h2>
       <p>We received a request to reset your password. Click the button below to choose a new password.</p>
       <p style="text-align: center; margin: 30px 0;">
-        <a href="${resetUrl}" style="background: ${brandColor}; color: #fff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Reset Password</a>
+        <a href="${safeResetUrl}" style="background: ${brandColor}; color: #fff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Reset Password</a>
       </p>
-      <p>This link expires in <strong>${expiryMinutes} minutes</strong>.</p>
+      <p>This link expires in <strong>${safeExpiryMinutes} minutes</strong>.</p>
       <p>If you did not request this, please ignore this email. Your password will remain unchanged.</p>
     `
   } else if (type === 'contact_form') {
@@ -126,7 +127,7 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
   const footer = `
         </div>
         <div style="background: #eef1f4; padding: 16px 24px; text-align: center; font-size: 12px; color: #666;">
-          &copy; ${new Date().getFullYear()} Universal Wholesale &middot; Wholesale ordering made simple.
+          &copy; ${new Date().getFullYear()} ${BRAND.name} &middot; Wholesale ordering made simple.
         </div>
       </div>
     </div>
@@ -134,14 +135,14 @@ function buildEmail({ type, name, orderNumber, amount, items, status = 'Updated'
   return base + body + footer
 }
 
-export async function sendEmail({ to, type = 'generic', name = '', orderNumber = '', amount = '', subject, content, items = '', status = '' }) {
+export async function sendEmail({ to, type = 'generic', name = '', orderNumber = '', amount = '', subject, content, items = '', status = '', resetUrl = '#', expiryMinutes = 30 }) {
   if (!resend) {
     console.warn('[EMAIL] Resend API key not configured — skipping email')
     return { skipped: true }
   }
 
   const finalSubject = subject || {
-    welcome: 'Welcome to Universal Wholesale! 🎉',
+    welcome: `Welcome to ${BRAND.name}! 🎉`,
     order_placed: `Order Confirmed — #${orderNumber}`,
     payment_success: `Payment Successful — #${orderNumber}`,
     payment_failed: `Payment Failed — #${orderNumber}`,
@@ -154,9 +155,9 @@ export async function sendEmail({ to, type = 'generic', name = '', orderNumber =
     new_registration: 'New User Registration',
     daily_sales_summary: 'Daily Sales Summary',
     contact_form: 'New Contact Form Submission',
-  }[type] || 'Update from Universal Wholesale'
+  }[type] || `Update from ${BRAND.name}`
 
-  const html = buildEmail({ type, name, orderNumber, amount, content, items, status })
+  const html = buildEmail({ type, name, orderNumber, amount, content, items, status, resetUrl, expiryMinutes })
 
   const { data, error } = await resend.emails.send({
     from: config.resend.from,

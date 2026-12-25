@@ -18,6 +18,7 @@ import { Button } from '../components/ui/Button'
 import { USPhoneInput } from '../components/ui/USPhoneInput'
 
 import { AUTH_ROUTES } from '../constants/authRoutes'
+import { BRAND } from '../config/brand'
 import { getFirebaseErrorMessage } from '../utils/firebaseErrors'
 
 export function SignupPage() {
@@ -66,7 +67,7 @@ export function SignupPage() {
   return (
     <AuthLayout>
       <AuthCard>
-        <AuthHeader title="Create Account" subtitle="Create your Universal Wholesale account" />
+        <AuthHeader title="Create Account" subtitle={`Create your ${BRAND.name} account`} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <AuthInput
