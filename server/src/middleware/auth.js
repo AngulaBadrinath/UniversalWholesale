@@ -22,6 +22,10 @@ export async function protect(req, res, next) {
       return next(new AppError('Not authorized - token invalid or expired', 401))
     }
 
+    if (decoded.type === 'refresh') {
+      return next(new AppError('Not authorized - invalid token type', 401))
+    }
+
     const user = await User.findById(decoded.id).select('-password -refreshToken -passwordResetToken -passwordResetExpires -emailVerificationToken -emailVerificationExpires')
     if (!user) {
       return next(new AppError('User no longer exists', 401))

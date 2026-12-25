@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 import { useAdminAuthStore } from '../stores/useAdminAuthStore'
+import { BRAND } from '../../config/brand'
 
 export default function AdminLoginForm() {
   const navigate = useNavigate()
@@ -36,7 +37,7 @@ export default function AdminLoginForm() {
     <form className="admin-login-form" onSubmit={handleSubmit}>
       <h1>Admin Login</h1>
 
-      <p>Universal Wholesale Admin Portal</p>
+      <p>{BRAND.name} Admin Portal</p>
 
       <div className="field">
         <FiMail />

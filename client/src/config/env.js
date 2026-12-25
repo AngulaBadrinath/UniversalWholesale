@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { BRAND } from './brand.js'
 
 const environmentSchema = z.object({
   VITE_API_URL: z.string().optional(),
   VITE_API_BASE_URL: z.string().optional(),
-  VITE_APP_NAME: z.string().default('Universal Wholesale'),
+  VITE_APP_NAME: z.string().default(BRAND.name),
 
   VITE_FIREBASE_API_KEY: z.string().min(1),
   VITE_FIREBASE_AUTH_DOMAIN: z.string().min(1),

@@ -5,6 +5,7 @@ import morgan from 'morgan'
 import cookieParser from 'cookie-parser'
 import mongoose from 'mongoose'
 import { config } from './config/env.js'
+import { BRAND } from './config/brand.js'
 import { apiLimiter, authLimiter, adminLimiter } from './middleware/rateLimiter.js'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 import { authRoutes } from './routes/auth.routes.js'
@@ -17,6 +18,7 @@ import { contactRoutes } from './routes/contact.routes.js'
 import { settingsRoutes } from './routes/setting.routes.js'
 
 const app = express()
+app.set('trust proxy', 1)
 
 const defaultOrigins = [
   'http://localhost:5173',
@@ -58,7 +60,7 @@ if (config.nodeEnv === 'development') {
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
-    application: 'Universal Wholesale API',
+    application: BRAND.apiName,
     version: '1.0.0',
     environment: config.nodeEnv || process.env.NODE_ENV || 'production',
     status: 'Running',

@@ -11,7 +11,21 @@ export const getProducts = asyncHandler(async (req, res) => {
 
   if (category) {
     const cat = await Category.findOne({ slug: category })
-    if (cat) query.category = cat._id
+    if (!cat) {
+      return res.json({
+        success: true,
+        data: {
+          products: [],
+          pagination: {
+            page: Number(page),
+            limit: Number(limit),
+            total: 0,
+            pages: 0,
+          },
+        },
+      })
+    }
+    query.category = cat._id
   }
   if (brand) query.brand = brand
   if (minPrice || maxPrice) {
@@ -83,7 +97,11 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
 })
 
 export const getProductById = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id).populate('category', 'name slug icon tone')
+  const product = await Product.findOne({
+    _id: req.params.id,
+    isActive: true,
+    isDeleted: false,
+  }).populate('category', 'name slug icon tone')
   if (!product) {
     throw new AppError('Product not found', 404)
   }

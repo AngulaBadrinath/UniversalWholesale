@@ -1,7 +1,8 @@
 import { Setting } from '../models/Setting.js'
+import { BRAND } from '../config/brand.js'
 
 export const DEFAULT_SETTINGS = {
-  storeName: 'Universal Wholesale',
+  storeName: BRAND.name,
   storeEmail: 'contact@universalwholesale.com',
   storePhone: '+1 (555) 012-3456',
   storeAddress: '123 Market Street, New York, NY 10001',

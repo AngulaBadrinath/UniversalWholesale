@@ -1,10 +1,11 @@
 import { create } from 'zustand'
 
 import { settingsApi } from '../services/api/settings.api'
+import { BRAND } from '../config/brand'
 import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '../constants/pricing.constants'
 
 export const DEFAULT_SETTINGS = {
-  storeName: 'Universal Wholesale',
+  storeName: BRAND.name,
   storeEmail: 'contact@universalwholesale.com',
   storePhone: '+1 (555) 012-3456',
   storeAddress: '123 Market Street, New York, NY 10001',

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { FiLogOut } from 'react-icons/fi'
 
 import { BrandMark } from '../../ui/BrandMark'
+import { BRAND } from '../../../config/brand'
 import { adminNavigation } from '../../../data/admin/adminNavigation'
 import { useAdminAuthStore } from '../../../admin/stores/useAdminAuthStore'
 
@@ -29,7 +30,7 @@ export function AdminSidebar({ closeSidebar }) {
         <BrandMark to="/admin/dashboard" compact />
 
         <div>
-          <h3>Universal Wholesale</h3>
+          <h3>{BRAND.name}</h3>
 
           <small>Admin Portal</small>
         </div>

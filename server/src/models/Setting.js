@@ -1,8 +1,9 @@
 import mongoose from 'mongoose'
+import { BRAND } from '../config/brand.js'
 
 const settingSchema = new mongoose.Schema(
   {
-    storeName: { type: String, default: 'Universal Wholesale' },
+    storeName: { type: String, default: BRAND.name },
     storeEmail: { type: String, default: 'contact@universalwholesale.com' },
     storePhone: { type: String, default: '+1 (555) 012-3456' },
     storeAddress: { type: String, default: '123 Market Street, New York, NY 10001' },

@@ -3,13 +3,13 @@ import crypto from 'crypto'
 import { config } from '../config/env.js'
 
 export function generateAccessToken(userId, role) {
-  return jwt.sign({ id: userId, role }, config.jwtSecret, {
+  return jwt.sign({ id: userId, role, type: 'access' }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
   })
 }
 
 export function generateRefreshToken(userId, role) {
-  return jwt.sign({ id: userId, role }, config.jwtSecret, {
+  return jwt.sign({ id: userId, role, type: 'refresh' }, config.jwtSecret, {
     expiresIn: config.jwtRefreshExpiresIn,
   })
 }

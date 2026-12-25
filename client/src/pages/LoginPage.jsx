@@ -16,6 +16,7 @@ import {
 import { Button } from '../components/ui/Button'
 
 import { AUTH_ROUTES } from '../constants/authRoutes'
+import { BRAND } from '../config/brand'
 import { getFirebaseErrorMessage } from '../utils/firebaseErrors'
 
 export function LoginPage() {
@@ -61,7 +62,7 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <AuthCard>
-        <AuthHeader title="Welcome Back" subtitle="Sign in to your Universal Wholesale account" />
+        <AuthHeader title="Welcome Back" subtitle={`Sign in to your ${BRAND.name} account`} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <AuthInput

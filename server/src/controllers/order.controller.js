@@ -6,6 +6,7 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 import { NotificationService } from '../services/notification.service.js'
 import { getAppSettings } from '../services/setting.service.js'
 import { config } from '../config/env.js'
+import { BRAND } from '../config/brand.js'
 import { toE164 } from '../utils/phone.js'
 import { cleanUsZip } from '../utils/zip.js'
 import { roundCurrency, formatCurrency, getPricingState } from '../utils/money.js'
@@ -185,7 +186,7 @@ export const createOrder = asyncHandler(async (req, res) => {
       status: 'Pending',
       emailType: 'order_placed',
       templateName: 'order_updates',
-      body: `🛒 Universal Wholesale\nHello ${req.user.name}\nThank you for your order.\nOrder Number\n${order.orderNumber}\nAmount\n${formattedGrandTotal}\nStatus\nConfirmed\nWe'll notify you about every update.\nThank you.\nUniversal Wholesale`,
+      body: `🛒 ${BRAND.name}\nHello ${req.user.name}\nThank you for your order.\nOrder Number\n${order.orderNumber}\nAmount\n${formattedGrandTotal}\nStatus\nConfirmed\nWe'll notify you about every update.\nThank you.\n${BRAND.name}`,
     },
   })
   const admin = await User.findOne({ role: ROLES.ADMIN, isActive: true })
@@ -237,24 +238,37 @@ export const getOrderById = asyncHandler(async (req, res) => {
 
 export const cancelOrder = asyncHandler(async (req, res) => {
   const { reason } = req.body
-  const order = await Order.findOne({ _id: req.params.id, user: req.user._id })
+  const order = await Order.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      user: req.user._id,
+      status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.CONFIRMED] },
+    },
+    {
+      $set: {
+        status: ORDER_STATUS.CANCELLED,
+        cancelledAt: new Date(),
+        cancelReason: reason,
+      },
+      $push: {
+        statusHistory: { status: ORDER_STATUS.CANCELLED, note: reason },
+      },
+    },
+    { new: true },
+  )
+
   if (!order) {
-    throw new AppError('Order not found', 404)
-  }
-  if (![ORDER_STATUS.PENDING, ORDER_STATUS.CONFIRMED].includes(order.status)) {
+    const existing = await Order.findOne({ _id: req.params.id, user: req.user._id })
+    if (!existing) {
+      throw new AppError('Order not found', 404)
+    }
     throw new AppError('Order cannot be cancelled at this stage', 400)
   }
 
-  order.status = ORDER_STATUS.CANCELLED
-  order.cancelledAt = new Date()
-  order.cancelReason = reason
-  order.statusHistory.push({ status: ORDER_STATUS.CANCELLED, note: reason })
-  await order.save()
-
   // Restore stock
-  for (const item of order.items) {
-    await Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })
-  }
+  await Promise.all(
+    order.items.map((item) => Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })),
+  )
 
   await NotificationService.send({
     type: 'order_cancelled',
